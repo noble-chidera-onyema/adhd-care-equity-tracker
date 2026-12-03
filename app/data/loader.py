@@ -1,5 +1,5 @@
 """
-app/data/loader.py — reads the harmonised fact table and exposes
+app/data/loader.py: reads the harmonised fact table and exposes
 helper functions for the dashboard.
 
 Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
@@ -41,13 +41,23 @@ def plotly_axis_style(title_text: str = "", tickformat: str = None) -> dict:
     return style
 
 
+# Share of England's child population by ethnic group (Census 2021), as given
+# in the final row of Table 12 (page 108) of the Children's Commissioner's
+# October 2024 report, so the comparison uses the report's own denominators.
 CENSUS_2021_CHILD_SHARES = {
     "white": 73.0,
     "asian": 12.0,
     "black": 6.0,
     "mixed": 7.0,
-    "other": 1.5,
+    "other": 3.0,
 }
+
+
+# Community paediatrics waiting list, December 2025: people who may be waiting
+# for an ADHD assessment in community health services (CHS SitRep). Source:
+# NHS England, ADHD Management Information, February 2026 release, Table 7.
+# Community paediatrics is a proxy: it includes other activity and no adults.
+CHS_COMMUNITY_PAEDIATRICS_DEC_2025 = 172_677
 
 
 WAITING_BAND_MAP = {
@@ -115,15 +125,16 @@ def kpi_open_referrals() -> dict:
 
 @st.cache_data(ttl=3600)
 def kpi_total_waiting_list() -> dict:
-    df = load_fact_table()
-    mask = (
-        (df["source"] == "commons_library")
-        & (df["measure_name"].str.contains("Total people", case=False, na=False))
-    )
-    row = df.loc[mask, ["value", "date_start"]]
-    if row.empty:
-        return {"value": None, "date": None}
-    return {"value": int(row["value"].iloc[0]), "date": row["date_start"].iloc[0]}
+    """Open referrals in mental health services plus the community paediatrics
+    list, England, December 2025. NHS England publishes the same total
+    (up to 735,157) in the February 2026 MI-ADHD release."""
+    mhsds = kpi_open_referrals()
+    return {
+        "value": mhsds["value"] + CHS_COMMUNITY_PAEDIATRICS_DEC_2025,
+        "mhsds": mhsds["value"],
+        "chs": CHS_COMMUNITY_PAEDIATRICS_DEC_2025,
+        "date": mhsds["date"],
+    }
 
 
 @st.cache_data(ttl=3600)
@@ -146,7 +157,16 @@ def kpi_share_104_weeks() -> dict:
     ].sum()
 
     share = band / total if total > 0 else 0
-    return {"value": share, "date": latest}
+
+    shares = chart_data_share_by_band()
+    band_104 = shares[shares["band"] == WAITING_BAND_MAP["ADHD003d"]].sort_values("date_start")
+    first = band_104.iloc[0]
+    return {
+        "value": share,
+        "date": latest,
+        "first_value": float(first["share"]),
+        "first_date": first["date_start"],
+    }
 
 
 @st.cache_data(ttl=3600)
@@ -338,12 +358,12 @@ def chart_data_ethnicity_disparity() -> pd.DataFrame:
         rows.append({
             "ethnicity":               r["ethnicity_raw"],
             "ethnicity_coarse":        coarse,
-            "adhd_referral_share":     float(r["value"]),
+            "adhd_diagnosis_share":    float(r["value"]),
             "child_population_share":  CENSUS_2021_CHILD_SHARES[coarse],
         })
 
     out = pd.DataFrame(rows)
-    out["under_rep_ratio"] = out["child_population_share"] / out["adhd_referral_share"]
+    out["under_rep_ratio"] = out["child_population_share"] / out["adhd_diagnosis_share"]
     out = out.sort_values("under_rep_ratio", ascending=False).reset_index(drop=True)
     return out
 
@@ -390,13 +410,15 @@ def chart_data_medication_6month_by_sex() -> pd.DataFrame:
 def chart_data_time_to_prescription() -> pd.DataFrame:
     """
     OpenSAFELY median weeks from ADHD diagnosis to first prescription,
-    by age band over years. Mean of male and female medians for display.
+    by age band over years. Uses OpenSAFELY's published medians for both
+    sexes combined (sex == "all"); medians cannot be averaged across groups.
     """
     df = load_fact_table()
     sub = df.loc[
         (df["source"] == "opensafely")
         & (df["measure_code"] == "Median_time_diagnosis_to_medication_weeks")
         & (df["age_band_raw"].notna())
+        & (df["sex"] == "all")
     ].copy()
 
     out = (
@@ -410,13 +432,13 @@ def chart_data_time_to_prescription() -> pd.DataFrame:
 
 def fmt_count(n) -> str:
     if n is None:
-        return "—"
+        return "n/a"
     return f"{n:,}"
 
 
 def fmt_count_short(n) -> str:
     if n is None:
-        return "—"
+        return "n/a"
     if n >= 1_000_000:
         return f"{n / 1_000_000:.2f}M"
     if n >= 1_000:
@@ -426,17 +448,17 @@ def fmt_count_short(n) -> str:
 
 def fmt_pct(x, decimals: int = 0) -> str:
     if x is None:
-        return "—"
+        return "n/a"
     return f"{x * 100:.{decimals}f}%"
 
 
 def fmt_multiplier(x, decimals: int = 1) -> str:
     if x is None:
-        return "—"
+        return "n/a"
     return f"{x:.{decimals}f}x"
 
 
 def fmt_ratio(x) -> str:
     if x is None:
-        return "—"
+        return "n/a"
     return f"~{round(x)} : 1"

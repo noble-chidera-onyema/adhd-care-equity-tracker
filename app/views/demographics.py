@@ -1,8 +1,8 @@
 """
-app/views/demographics.py — Demographics view.
+app/views/demographics.py: Demographics view.
 
 Three sections: age distribution, ethnicity distribution, and the
-disparity chart (CCO referral shares vs Census 2021 child population shares).
+disparity chart (CCO ADHD diagnosis shares vs Census 2021 child population shares).
 
 Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
 """
@@ -39,8 +39,7 @@ def _render_age():
     st.markdown(
         f'<div class="ace-section-intro">'
         f'Open ADHD referrals by age group at {latest.strftime("%B %Y")}. '
-        f'Adults aged 25+ are the majority of the list. ADHD is no longer accurately '
-        f'framed as a primarily childhood condition.'
+        f'Adults aged 25 and over make up just over half of the list.'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -96,12 +95,15 @@ def _render_ethnicity():
     data = chart_data_ethnicity_distribution()
     latest = data["date_start"].iloc[0]
 
+    unknown = data.loc[data["ethnicity_raw"] == "UNKNOWN", "share"].sum()
+    not_stated = data.loc[data["ethnicity_raw"] == "Not stated", "share"].sum()
+
     st.markdown(
         f'<div class="ace-section-intro">'
         f'Open ADHD referrals by ethnicity at {latest.strftime("%B %Y")}. '
-        f'Raw counts only — per-capita disparity is in the next section. '
-        f'"UNKNOWN" and "Not stated" combined account for around 22.8% of the list, '
-        f'a ceiling on per-capita disparity analysis from MI-ADHD alone.'
+        f'These are raw counts; the next section compares groups with their share of the population. '
+        f'"UNKNOWN" ({unknown:.1%}) and "Not stated" ({not_stated:.1%}) together cover '
+        f'{unknown + not_stated:.1%} of the list, which limits any per-capita analysis from MI-ADHD alone.'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -153,7 +155,7 @@ def _render_ethnicity():
 
 def _render_disparity():
     st.markdown(
-        '<div class="ace-section-title">The disparity finding: ADHD referrals vs population</div>',
+        '<div class="ace-section-title">The disparity finding: ADHD diagnoses vs population</div>',
         unsafe_allow_html=True,
     )
 
@@ -161,11 +163,15 @@ def _render_disparity():
 
     st.markdown(
         '<div class="ace-section-intro">'
-        'Children\'s Commissioner October 2024 report, page 108: ADHD child referral shares by ethnicity, '
-        'compared to Census 2021 child population shares. Asian children are ~12% of the child population '
-        'but 1.4% of ADHD referrals — an under-representation ratio of roughly 9 to 1. The pattern is '
-        'present across most non-White groups; sharpest for Asian children. Bars sorted by under-representation '
-        '(most under-represented at top). This is the analytical centrepiece of the project.'
+        'Children\'s Commissioner October 2024 report, Table 12 (page 108): the share of children diagnosed '
+        'with ADHD in community health services in 2022-23 and 2023-24, by ethnicity, against each group\'s '
+        'share of England\'s child population (Census 2021, as given in the same table). Asian children are '
+        'about 12% of children but 1.4% of ADHD diagnoses, roughly 9 to 1. Black and mixed-ethnicity '
+        'children are also under-represented, while children recorded as "Other" are over-represented '
+        '(14% against 3%). The report notes that the "Other" group includes some children from Sikh and '
+        'Arab backgrounds, so recording practice may explain part of the gap. The shares are not '
+        'population-weighted, and community data coverage is patchy across England. Bars are sorted with '
+        'the most under-represented group at the top.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -173,11 +179,11 @@ def _render_disparity():
     fig = go.Figure()
     fig.add_trace(go.Bar(
         y=data["ethnicity"],
-        x=data["adhd_referral_share"],
+        x=data["adhd_diagnosis_share"],
         orientation="h",
-        name="Share of ADHD referrals (CCO 2024)",
+        name="Share of ADHD diagnoses (CCO 2024)",
         marker_color="#1F4E79",
-        text=[f"{v:.1f}%" for v in data["adhd_referral_share"]],
+        text=[f"{v:.1f}%" for v in data["adhd_diagnosis_share"]],
         textposition="outside",
         textfont=dict(color=INK, size=11),
         cliponaxis=False,
@@ -212,7 +218,7 @@ def _render_disparity():
         xaxis={
             **plotly_axis_style(title_text="Share of children", tickformat=".0f"),
             "ticksuffix": "%",
-            "range": [0, max(data["child_population_share"].max(), data["adhd_referral_share"].max()) * 1.18],
+            "range": [0, max(data["child_population_share"].max(), data["adhd_diagnosis_share"].max()) * 1.18],
         },
         yaxis={**plotly_axis_style(title_text=""), "autorange": "reversed"},
     )
@@ -221,8 +227,8 @@ def _render_disparity():
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
         'Sources: Children\'s Commissioner for England, "Waiting times for assessment and support for '
-        'autism, ADHD and other neurodevelopmental conditions" (October 2024), page 108. Population '
-        'denominators from ONS Census 2021. See '
+        'autism, ADHD and other neurodevelopmental conditions" (October 2024), Table 12, page 108. '
+        'Child population shares (Census 2021) are those given in the same table. See '
         '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/04_uk_neurodev_consolidation.ipynb" '
         'style="color: #1F4E79;">notebook 04</a>.'
         '</div>',

@@ -1,5 +1,5 @@
 """
-ADHD Care Equity Tracker UK — Streamlit app entry.
+ADHD Care Equity Tracker UK: Streamlit app entry.
 
 v0.9: Methodology view wired. All five views now live. Dashboard
 feature-complete. Next: deployment to Streamlit Community Cloud.
@@ -85,8 +85,8 @@ st.markdown(
     <div class="ace-header">
         <div class="ace-brand">ADHD Care Equity Tracker UK</div>
         <div class="ace-tagline">
-            A consolidation of public UK ADHD waiting-time data. Built on NHS England,
-            Children's Commissioner, OpenSAFELY, and Commons Library sources through May 2026.
+            Public ADHD waiting-time data for England in one place. Built on NHS England,
+            Children's Commissioner, OpenSAFELY, and Commons Library sources published up to February 2026.
         </div>
     </div>
     """,
@@ -132,29 +132,29 @@ k5 = kpi_asian_underrepresentation()
 
 KPI_CARDS = [
     {
-        "label": "Open ADHD referrals, England",
+        "label": "Open ADHD referrals, mental health services",
         "value": fmt_count(k1["value"]),
-        "note":  f"MHSDS, {k1['date'].strftime('%b %Y')}. Validated to the unit against NHS England.",
+        "note":  f"MHSDS, England, {k1['date'].strftime('%b %Y')}. Matches NHS England's published figure.",
     },
     {
-        "label": "Total UK waiting list, estimated",
+        "label": "Including community paediatrics, England",
         "value": fmt_count_short(k2["value"]),
-        "note":  "MHSDS plus CHS SitRep, per Commons Library CBP-10551.",
+        "note":  f"{k2['mhsds']:,} in MHSDS plus up to {k2['chs']:,} on community paediatrics lists (CHS SitRep), {k2['date'].strftime('%b %Y')}.",
     },
     {
         "label": "Share waiting 104+ weeks",
         "value": fmt_pct(k3["value"]),
-        "note":  "Up from 29% twelve months earlier.",
+        "note":  f"Up from {fmt_pct(k3['first_value'])} in {k3['first_date'].strftime('%b %Y')}.",
     },
     {
-        "label": "Female ADHD diagnosis growth, 9 years",
+        "label": "Female recorded ADHD prevalence, growth",
         "value": fmt_multiplier(k4["multiplier"]),
-        "note":  f"OpenSAFELY, {k4['first_date'].strftime('%b %Y')} to {k4['last_date'].strftime('%b %Y')}.",
+        "note":  f"OpenSAFELY GP records, {k4['first_date'].year}/{(k4['first_date'].year + 1) % 100:02d} to {k4['last_date'].year}/{(k4['last_date'].year + 1) % 100:02d}.",
     },
     {
-        "label": "Asian children, under-representation ratio",
+        "label": "Asian children, share of ADHD diagnoses",
         "value": fmt_ratio(k5["ratio"]),
-        "note":  f"{k5['referral_share_pct']:.1f}% of ADHD referrals vs ~{k5['census_share_pct']:.0f}% of child population, CCO Oct 2024.",
+        "note":  f"{k5['referral_share_pct']:.1f}% of children diagnosed with ADHD vs ~{k5['census_share_pct']:.0f}% of all children. CCO Oct 2024, 2022-24 data.",
     },
 ]
 

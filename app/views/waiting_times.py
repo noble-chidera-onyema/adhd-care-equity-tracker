@@ -1,5 +1,5 @@
 """
-app/views/waiting_times.py — Waiting Times view.
+app/views/waiting_times.py: Waiting Times view.
 
 Three sections: composition of the queue, inflow vs outflow,
 stock-vs-flow reconciliation (the 80% data-quality finding).
@@ -35,9 +35,9 @@ def _render_share_by_band():
     )
     st.markdown(
         '<div class="ace-section-intro">'
-        'Same open list as the Overview chart, normalised so each month sums to 100%. '
-        'Strips out list size; just shows composition. The 104+ band is both larger and '
-        'more dominant by Dec 2025 than 12 months earlier.'
+        'The same open list as the Overview chart, scaled so each month sums to 100%. This removes '
+        'the size of the list and shows only its make-up. The 104+ weeks band rose from 30% of the '
+        'list in December 2024 to 37% in December 2025.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -76,7 +76,7 @@ def _render_share_by_band():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS England MI-ADHD (February 2026 release), indicators ADHD003a–d. '
+        'Source: NHS England MI-ADHD (February 2026 release), indicators ADHD003a to ADHD003d. '
         'See <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/03_mi_adhd_eda.ipynb" '
         'style="color: #1F4E79;">notebook 03</a>, Chart 2.'
         '</div>',
@@ -91,9 +91,9 @@ def _render_inflow_outflow():
     )
     st.markdown(
         '<div class="ace-section-intro">'
-        'ADHD007 (inflow, new referrals received) versus ADHD006 (outflow, referrals closed). '
-        'Inflow exceeds outflow in 11 of 13 months. Under a simple bathtub model the queue should '
-        'grow each month by inflow minus outflow.'
+        'ADHD007 (new referrals received) against ADHD006 (referrals closed). New referrals exceed '
+        'closures in 11 of 13 months. If nothing else changed the list, it would grow each month by '
+        'new referrals minus closures.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -150,10 +150,11 @@ def _render_reconciliation():
     )
     st.markdown(
         '<div class="ace-section-intro">'
-        'If the bathtub model held, the observed monthly change in the open list would equal that '
-        'month\'s net flow. It doesn\'t. Net flow accounts for only ~20% of the actual queue movement. '
-        'The remaining ~80% (~163,000 referrals over 13 months) is unexplained by the published flow '
-        'indicators. Anyone using MI-ADHD for forecasting must model this gap explicitly.'
+        'If the list changed only through new and closed referrals, each month\'s change would equal '
+        'that month\'s net flow. It does not. From January to December 2025 the open list grew by about '
+        '197,000, while net flow adds up to about 34,000 (17%). The other 163,000 (83%) is not explained '
+        'by the published flow indicators, and February 2025 alone accounts for about 81,000 of it. '
+        'Forecasts built on MI-ADHD need to model this gap explicitly.'
         '</div>',
         unsafe_allow_html=True,
     )

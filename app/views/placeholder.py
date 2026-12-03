@@ -1,5 +1,5 @@
 """
-app/views/placeholder.py — generic in-development stub for views not yet built.
+app/views/placeholder.py: generic in-development stub for views not yet built.
 
 Used by the four non-Overview views (Waiting Times, Demographics, Trends,
 Methodology) until each has its own module.

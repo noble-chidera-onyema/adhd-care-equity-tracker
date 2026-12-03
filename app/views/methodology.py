@@ -1,5 +1,5 @@
 """
-app/views/methodology.py — Methodology view.
+app/views/methodology.py: Methodology view.
 
 Seven sections: about, sources, live validation queries, definitions,
 limitations, scope decisions, reproducibility.
@@ -23,7 +23,7 @@ PROSE_STYLE = "font-size: 0.95rem; line-height: 1.7; color: #1A1A1A;"
 
 
 def _prose(*paragraphs: str) -> str:
-    """Render multiple paragraphs as continuous HTML — no blank lines between <p> tags."""
+    """Render multiple paragraphs as continuous HTML, with no blank lines between <p> tags."""
     body = "".join(f"<p>{p}</p>" for p in paragraphs)
     return f'<div style="{PROSE_STYLE}">{body}</div>'
 
@@ -45,9 +45,9 @@ def _render_about():
     )
     st.markdown(
         _prose(
-            "The ADHD Care Equity Tracker UK consolidates publicly available UK ADHD waiting-time "
-            "data across multiple sources, documenting both the headline findings and the data "
-            "quality limitations.",
+            "The ADHD Care Equity Tracker UK brings together publicly available ADHD waiting-time "
+            "data for England from several sources, with the headline findings and the data "
+            "quality limitations side by side.",
 
             "The analytical work is in six numbered Jupyter notebooks (in <code>notebooks/</code>) "
             "which ingest, clean, validate, and harmonise data from NHS England MI-ADHD, the "
@@ -72,7 +72,7 @@ def _render_sources():
 
     sources = [
         ("NHS England MI-ADHD",
-         "Open referral counts, waiting bands, flow, age and ethnicity breakdowns",
+         "Open referral counts, waiting bands, flow, age and ethnicity breakdowns; community paediatrics waiting list (Table 7)",
          fresh["sources_latest"].get("mi_adhd"),
          "Open Government Licence v3.0"),
         ("OpenSAFELY ADHD analysis",
@@ -80,18 +80,18 @@ def _render_sources():
          fresh["sources_latest"].get("opensafely"),
          "Open Government Licence v3.0"),
         ("Children's Commissioner ND report (Oct 2024)",
-         "Ethnicity referral shares (p108), waiting time headlines",
+         "Shares of children diagnosed with ADHD by ethnicity (Table 12, p108), waiting time headlines",
          fresh["sources_latest"].get("cco"),
          "Crown Copyright (fair dealing for research)"),
         ("Commons Library briefing CBP-10551",
-         "Combined MHSDS + CHS SitRep waiting list total (2.76M)",
+         "ADHD prevalence estimate and waiting list headlines, used as a cross-check",
          fresh["sources_latest"].get("commons_library"),
          "Open Parliament Licence v3.0"),
     ]
 
     rows_html = ""
     for name, used_for, latest, licence in sources:
-        latest_str = latest.strftime("%b %Y") if pd.notna(latest) else "—"
+        latest_str = latest.strftime("%b %Y") if pd.notna(latest) else "n/a"
         rows_html += f"""
         <tr>
             <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #E5E5E0; font-weight: 600; color: #1A1A1A; vertical-align: top;">{name}</td>
@@ -202,37 +202,40 @@ def _render_definitions():
     )
     st.markdown(
         _prose(
-            "<strong>Open referral</strong> — a referral for ADHD assessment that has been received "
-            "by NHS services and not yet closed. Includes both children and adults across all NHS "
-            "Mental Health Services in England.",
+            "<strong>Open referral:</strong> a referral to NHS mental health services that has not "
+            "yet been closed and whose primary reason is \"neurodevelopmental conditions, excluding "
+            "autism\". NHS England uses this as a proxy for ADHD referrals. It also covers conditions "
+            "such as dyslexia, dyspraxia and Tourette syndrome, so it is likely to overstate ADHD "
+            "referrals, and some people stay on the list after they have been diagnosed.",
 
-            "<strong>ADHD003</strong> — NHS England MI-ADHD indicator: number of open referrals at "
-            "the end of the reporting month. Stratified into ADHD003a (up to 13 weeks), "
-            "ADHD003b (13–52 weeks), ADHD003c (52–104 weeks), ADHD003d (104 weeks or more).",
+            "<strong>ADHD003:</strong> NHS England MI-ADHD indicator for the number of open referrals at "
+            "the end of the reporting month. Split into ADHD003a (up to 13 weeks), "
+            "ADHD003b (13 to 52 weeks), ADHD003c (52 to 104 weeks) and ADHD003d (104 weeks or more).",
 
-            "<strong>ADHD006</strong> / <strong>ADHD007</strong> — closed and new referrals "
-            "respectively, each month. The flow indicators.",
+            "<strong>ADHD006 and ADHD007:</strong> referrals closed and new referrals received each "
+            "month. These are the flow indicators.",
 
-            "<strong>MHSDS</strong> — Mental Health Services Dataset, the data feed underlying "
-            "MI-ADHD. Captures referrals through Mental Health Services. Does not include "
-            "Community Health Services referrals, which is why MI-ADHD's 562k and the Commons "
-            "Library's 2.76m differ.",
+            "<strong>MHSDS:</strong> the Mental Health Services Data Set, the source of MI-ADHD's "
+            "referral figures. It does not cover community health services, which is why the "
+            "community paediatrics list is added separately.",
 
-            "<strong>CHS SitRep</strong> — Community Health Services Situation Report. Includes "
-            "children and young people waiting for community-based ADHD assessment that does not "
-            "route through Mental Health Services.",
+            "<strong>CHS SitRep:</strong> the Community Health Services situation report. MI-ADHD "
+            "uses its community paediatrics waiting list (172,677 in December 2025) as a proxy for "
+            "children and young people waiting for an ADHD assessment. It includes other paediatric "
+            "activity and no adults.",
 
-            "<strong>OpenSAFELY</strong> — NHS Digital's federated GP-data analytics platform. "
-            "ADHD analyses cover patients registered at TPP-system GP practices, approximately "
-            "44% of England's GP-registered population.",
+            "<strong>OpenSAFELY:</strong> a secure analytics platform for GP records, run by the "
+            "Bennett Institute at the University of Oxford. The ADHD analysis covers patients at "
+            "practices using TPP software: about 24 million people, roughly 38% of patients "
+            "registered in England.",
 
-            "<strong>Diagnosis prevalence</strong> — share of patients in the GP-registered "
-            "population with an ADHD diagnosis recorded in their primary-care record. Different "
-            "from incidence (new diagnoses per year).",
+            "<strong>Diagnosis prevalence:</strong> the share of patients registered with a GP who "
+            "have an ADHD diagnosis recorded in their GP record. Different from incidence (new "
+            "diagnoses per year).",
 
-            "<strong>Under-representation ratio</strong> — for a population subgroup, (share of "
-            "child population) divided by (share of ADHD referrals). Asian children: 12% / 1.4% "
-            "≈ 8.6, presented as ~9 : 1.",
+            "<strong>Under-representation ratio:</strong> for a group, its share of the child "
+            "population divided by its share of children diagnosed with ADHD. Asian children: "
+            "12% / 1.4% = 8.6, shown as about 9 : 1.",
         ),
         unsafe_allow_html=True,
     )
@@ -255,35 +258,41 @@ def _render_limitations():
             "credible long-horizon forecasting, particularly given the unresolved stock-flow "
             "reconciliation gap.",
 
-            "<strong>22.8% unknown ethnicity in MI-ADHD.</strong> The MI-ADHD ethnicity breakdown "
-            "includes \"UNKNOWN\" and \"Not stated\" categories that together represent "
-            "approximately 22.8% of records. Per-capita disparity analysis from MI-ADHD alone is "
-            "bounded by this missingness, which is why the disparity finding uses the Children's "
-            "Commissioner report instead.",
+            "<strong>A third of MI-ADHD records have no usable ethnicity.</strong> In December 2025 "
+            "\"UNKNOWN\" (23.5%) and \"Not stated\" (9.0%) together covered 32.4% of the open list, "
+            "up from 26% a year earlier. Per-capita disparity analysis from MI-ADHD alone is limited "
+            "by this, which is why the disparity finding uses the Children's Commissioner report "
+            "instead.",
 
-            "<strong>Stock-flow reconciliation gap.</strong> MI-ADHD's published flow indicators "
-            "(ADHD006 closed, ADHD007 new) account for only about 20% of the observed monthly "
-            "change in the stock indicator (ADHD003 open). The remaining ~80% appears to be "
-            "retrospective adjustments under MHSDS's multiple-submission window model, "
-            "definitional overlap, or provider submission incompleteness. Documented in "
-            "notebook 03, chart 6.",
+            "<strong>Stock-flow reconciliation gap.</strong> From January to December 2025, MI-ADHD's "
+            "flow indicators (ADHD006 closed, ADHD007 new) account for about 17% of the change in "
+            "the open list (ADHD003). The other 83%, about 163,000 referrals, may come from "
+            "retrospective corrections under MHSDS's resubmission window, overlap between indicator "
+            "definitions, or providers starting or stopping submissions. February 2025 alone accounts "
+            "for about 81,000 of the gap. Documented in notebook 03, chart 6.",
 
-            "<strong>OpenSAFELY 44% coverage.</strong> OpenSAFELY's ADHD analyses use TPP GP "
-            "practice data, covering approximately 44% of England's GP-registered population. "
-            "The remaining 56% (predominantly EMIS) is not in this analysis. Findings on "
-            "diagnosis and prescribing rates may not perfectly generalise to the full population, "
-            "though TPP coverage is broadly representative geographically.",
+            "<strong>Incomplete recent data.</strong> NHS England reports that one provider's data "
+            "for December 2025, and to a lesser extent November 2025, is incomplete, which affects "
+            "indicators ADHD003 to ADHD007.",
+
+            "<strong>OpenSAFELY covers about 38% of patients.</strong> OpenSAFELY's ADHD analysis "
+            "uses data from GP practices running TPP software, about 24 million of roughly 64 "
+            "million registered patients. Practices on other systems (mainly EMIS) are not included, "
+            "and TPP practices are not spread evenly across England, so rates may differ from the "
+            "national picture.",
 
             "<strong>UK jurisdiction gaps.</strong> Scotland, Wales, and Northern Ireland data is "
             "not covered in the current iteration. Scotland's neurodevelopmental waits are not "
             "routinely published; Welsh and Northern Irish data is fragmented across different "
             "publishers.",
 
-            "<strong>Approximate values in some sections.</strong> Where source data provides "
-            "medians broken down by both sex and age, the dashboard averages those medians for "
-            "display (in the time-to-prescription chart). This is statistically imperfect — "
-            "medians cannot be cleanly averaged — but the alternative of doubling the chart with "
-            "sex-split lines harms readability. Flagged in the relevant chart's source line.",
+            "<strong>Corrections (December 2026).</strong> Earlier versions showed an England "
+            "waiting list of 2.76 million, built on a community services figure of 2,197,176. "
+            "NHS England's MI-ADHD Table 7 gives 172,677 for December 2025, so the combined figure "
+            "is up to 735,157, the same total NHS England publishes. Earlier versions also described "
+            "the Children's Commissioner ethnicity shares as referrals; they are diagnoses. The "
+            "unknown-ethnicity share, the 104+ weeks baseline, the OpenSAFELY coverage figure and "
+            "the time-to-prescription chart have also been corrected.",
         ),
         unsafe_allow_html=True,
     )
@@ -297,9 +306,9 @@ def _render_scope_decisions():
     st.markdown(
         _prose(
             "<strong>Notebook 04 was originally scoped as ADHD UK patient survey ingestion.</strong> "
-            "Replaced with the Children's Commissioner October 2024 report — a statutory body's "
-            "analysis joining MHSDS with CSDS, containing the geographic and demographic "
-            "breakdowns that MI-ADHD does not publish. ADHD UK is a campaigning charity; their "
+            "Replaced with the Children's Commissioner's October 2024 report, a statutory body's "
+            "analysis of mental health (MHSDS) and community health (CSDS) data with demographic "
+            "breakdowns that MI-ADHD does not publish. ADHD UK is a campaigning charity, and its "
             "published material is narrative rather than structured.",
 
             "<strong>Notebook 05 was originally scoped as Right to Choose provider data "
@@ -309,10 +318,10 @@ def _render_scope_decisions():
             "authoritative than scraped provider pages.",
 
             "<strong>Notebook 07 (forecasting) was dropped from scope.</strong> MI-ADHD's "
-            "13-month activity series is too short, and the 80% stock-flow reconciliation gap is "
+            "13-month activity series is too short, and the stock-flow reconciliation gap is "
             "too large, to support credible long-horizon projection. A short illustrative "
-            "extrapolation with heavy caveats was considered and rejected: dressing noisy data in "
-            "modelling polish would weaken the project, not strengthen it.",
+            "extrapolation with heavy caveats was considered and rejected, because presenting noisy "
+            "data with modelling polish would have weakened the project.",
         ),
         unsafe_allow_html=True,
     )
@@ -342,10 +351,10 @@ py -3.11 -m venv .venv
 .\\.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
 
-# Run notebooks 02-06 in order — they download source data on first run
+# Run the notebooks in order; 01 to 05 download source data on first run
 jupyter lab
 
-# After notebooks 02-06 finish, launch the dashboard
+# After notebook 06 finishes, launch the dashboard
 cd app
 streamlit run streamlit_app.py''',
         language="bash",

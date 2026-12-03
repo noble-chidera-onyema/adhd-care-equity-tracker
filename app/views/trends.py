@@ -1,5 +1,5 @@
 """
-app/views/trends.py — Trends view.
+app/views/trends.py: Trends view.
 
 Three sections from the OpenSAFELY 9-year analysis:
 1. ADHD diagnosis prevalence by sex (the 5.8x female growth story)
@@ -60,10 +60,10 @@ def _render_prevalence():
 
     st.markdown(
         '<div class="ace-section-intro">'
-        'Annual rate of ADHD diagnosis recorded in GP records, from OpenSAFELY '
-        '(TPP-system GPs only, covers ~44% of England). Female rate has grown 5.8x over nine years, '
-        'male rate 2.3x. Female rate in 2024/25 is approaching the male rate of 2016/17. '
-        'The trajectories converge slowly.'
+        'Share of patients with an ADHD diagnosis recorded in their GP record each year, from OpenSAFELY '
+        '(TPP-system practices only, about 38% of patients registered in England). The female rate grew '
+        '5.8x over nine years (0.16% to 0.92%) and the male rate 2.3x (0.69% to 1.63%). The female rate in '
+        '2024/25 is now above the male rate of 2016/17, and the gap between the sexes is slowly narrowing.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -95,7 +95,7 @@ def _render_prevalence():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS Digital OpenSAFELY ADHD analysis (Nov 2025 release), table 1, '
+        'Source: OpenSAFELY ADHD analysis published with NHS England\'s MI-ADHD (November 2025), table 1, '
         'ADHD_recorded_prevalence. Rate is population-weighted across age bands within each '
         'year-sex. See <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/05_opensafely_and_commons_library.ipynb" '
         'style="color: #1F4E79;">notebook 05</a>.'
@@ -116,9 +116,9 @@ def _render_medication():
     st.markdown(
         '<div class="ace-section-intro">'
         'Share of patients with an ADHD diagnosis who received any ADHD medication in the '
-        'previous six months. Around 27-29% by 2024/25. The remaining 70%+ either had '
-        'medication treatment paused, never started, or were intentionally untreated. '
-        'The data does not distinguish these cases.'
+        'previous six months: about 27% of males and 29% of females by March 2025. The rest may '
+        'have paused treatment, never started it, or chosen not to take medication; the data does '
+        'not distinguish between these.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -150,7 +150,7 @@ def _render_medication():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS Digital OpenSAFELY ADHD analysis (Nov 2025 release), table 4, '
+        'Source: OpenSAFELY ADHD analysis published with NHS England\'s MI-ADHD (November 2025), table 4, '
         'ADHD_patients_with_medication_prev_6_months. See '
         '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/05_opensafely_and_commons_library.ipynb" '
         'style="color: #1F4E79;">notebook 05</a>.'
@@ -171,9 +171,9 @@ def _render_time_to_prescription():
     st.markdown(
         '<div class="ace-section-intro">'
         'Median weeks between ADHD diagnosis and first medication prescription, by age band, '
-        'by year. For ages 10-17 the median has doubled from 18 weeks in 2016/17 to 36 weeks '
-        'in 2024/25. Treatment access bottlenecks even after diagnosis: ~9 months waiting between '
-        'diagnosis and first prescription is now typical for children.'
+        'by year. For ages 10 to 17 the median doubled from 18 weeks in 2016/17 to 36 weeks (about '
+        'eight months) in 2024/25. For children under 10 it rose from 13 to 25 weeks. Waits for '
+        'treatment have lengthened even after diagnosis.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -205,9 +205,9 @@ def _render_time_to_prescription():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS Digital OpenSAFELY ADHD analysis (Nov 2025 release), table 5, '
-        'Median_time_diagnosis_to_medication_weeks. Values shown are the mean of male and '
-        'female medians within each year-band; approximate but illustrative. See '
+        'Source: OpenSAFELY ADHD analysis published with NHS England\'s MI-ADHD (November 2025), table 5, '
+        'Median_time_diagnosis_to_medication_weeks. Values are OpenSAFELY\'s published medians for both '
+        'sexes combined. See '
         '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/05_opensafely_and_commons_library.ipynb" '
         'style="color: #1F4E79;">notebook 05</a>.'
         '</div>',

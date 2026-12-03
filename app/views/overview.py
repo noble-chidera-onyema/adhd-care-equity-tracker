@@ -1,5 +1,5 @@
 """
-app/views/overview.py — Overview view.
+app/views/overview.py: Overview view.
 
 Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
 """
@@ -23,9 +23,11 @@ def render():
     )
     st.markdown(
         '<div class="ace-section-intro">'
-        'Monthly stock of open ADHD referrals in NHS Mental Health Services, split by how long each '
-        'has been waiting. December 2024 to the latest published month. The 104+ weeks band has '
-        'grown fastest in both absolute terms and as a share of the total.'
+        'Open referrals in NHS mental health services that may be for an ADHD assessment, at the end '
+        'of each month from December 2024 to the latest published month, split by how long each has '
+        'been waiting. The 104+ weeks band grew fastest, both in number and as a share of the list. '
+        'Part of the overall rise is a recording effect rather than new demand: the list jumped by about '
+        '83,000 in February 2025, when net new referrals that month were under 2,000.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -69,10 +71,12 @@ def render():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS England MI-ADHD (February 2026 release), indicators ADHD003a–d summed across age groups. '
-        'Validated against the official 562,480 December 2025 figure in '
+        'Source: NHS England MI-ADHD (February 2026 release), indicators ADHD003a to ADHD003d summed across age groups. '
+        'Matches the official December 2025 figure of 562,480 (see '
         '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/02_mi_adhd_ingestion.ipynb" '
-        'style="color: #1F4E79;">notebook 02</a>.'
+        'style="color: #1F4E79;">notebook 02</a>). NHS England notes that this count includes some '
+        'referrals for other conditions such as dyslexia and Tourette syndrome, that some people stay on '
+        'the list after diagnosis, and that one provider\'s November and December 2025 data is incomplete.'
         '</div>',
         unsafe_allow_html=True,
     )
