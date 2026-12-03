@@ -55,14 +55,14 @@ def _render_share_by_band():
     )
     fig.update_layout(
         height=460,
-        margin=dict(l=10, r=10, t=10, b=10),
+        margin=dict(l=10, r=10, t=10, b=60),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=PLOTLY_FONT,
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=-0.22,
+            y=-0.34,
             xanchor="left",
             x=0,
             title_text="",
@@ -114,14 +114,14 @@ def _render_inflow_outflow():
     fig.update_traces(line=dict(width=2.5), marker=dict(size=7))
     fig.update_layout(
         height=440,
-        margin=dict(l=10, r=10, t=10, b=10),
+        margin=dict(l=10, r=10, t=10, b=60),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=PLOTLY_FONT,
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=-0.24,
+            y=-0.34,
             xanchor="left",
             x=0,
             title_text="",
@@ -177,14 +177,14 @@ def _render_reconciliation():
     fig.update_layout(
         barmode="group",
         height=440,
-        margin=dict(l=10, r=10, t=10, b=10),
+        margin=dict(l=10, r=10, t=10, b=60),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=PLOTLY_FONT,
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=-0.24,
+            y=-0.34,
             xanchor="left",
             x=0,
             title_text="",

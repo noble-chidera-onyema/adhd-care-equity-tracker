@@ -81,11 +81,11 @@ def _render_prevalence():
     fig.update_traces(line=dict(width=2.5), marker=dict(size=7))
     fig.update_layout(
         height=440,
-        margin=dict(l=10, r=10, t=20, b=10),
+        margin=dict(l=10, r=10, t=20, b=60),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=PLOTLY_FONT,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.24, xanchor="left", x=0,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.34, xanchor="left", x=0,
                     title_text="", font=dict(size=12, color=INK)),
         hovermode="x unified",
         xaxis={**plotly_axis_style(title_text="Year (April start)", tickformat="%Y"), "dtick": "M12"},
@@ -136,11 +136,11 @@ def _render_medication():
     fig.update_traces(line=dict(width=2.5), marker=dict(size=6))
     fig.update_layout(
         height=440,
-        margin=dict(l=10, r=10, t=20, b=10),
+        margin=dict(l=10, r=10, t=20, b=60),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=PLOTLY_FONT,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.24, xanchor="left", x=0,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.34, xanchor="left", x=0,
                     title_text="", font=dict(size=12, color=INK)),
         hovermode="x unified",
         xaxis=plotly_axis_style(title_text="Month", tickformat="%b %Y"),
@@ -191,11 +191,11 @@ def _render_time_to_prescription():
     fig.update_traces(line=dict(width=2.5), marker=dict(size=7))
     fig.update_layout(
         height=460,
-        margin=dict(l=10, r=10, t=20, b=10),
+        margin=dict(l=10, r=10, t=20, b=60),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=PLOTLY_FONT,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.24, xanchor="left", x=0,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.34, xanchor="left", x=0,
                     title_text="", font=dict(size=12, color=INK)),
         hovermode="x unified",
         xaxis={**plotly_axis_style(title_text="Year (April start)", tickformat="%Y"), "dtick": "M12"},
