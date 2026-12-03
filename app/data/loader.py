@@ -332,10 +332,13 @@ def chart_data_ethnicity_distribution() -> pd.DataFrame:
         & (df["ethnicity_raw"].notna())
     )
     latest = df.loc[mask, "date_start"].max()
-    sub = df.loc[
-        mask & (df["date_start"] == latest),
-        ["ethnicity_raw", "value", "date_start"]
-    ].copy()
+    # MI-ADHD publishes two separate "UNKNOWN" rows (different source codes),
+    # so rows are summed by label; otherwise the chart draws two overlapping
+    # bars for one category.
+    sub = (
+        df.loc[mask & (df["date_start"] == latest), ["ethnicity_raw", "value", "date_start"]]
+        .groupby(["ethnicity_raw", "date_start"], as_index=False)["value"].sum()
+    )
     sub = sub.sort_values("value", ascending=True)
     total = sub["value"].sum()
     sub["share"] = sub["value"] / total if total > 0 else 0
