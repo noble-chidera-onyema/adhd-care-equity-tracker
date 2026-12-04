@@ -61,7 +61,7 @@ def _render_prevalence():
     st.markdown(
         '<div class="ace-section-intro">'
         'Share of patients with an ADHD diagnosis recorded in their GP record each year, from OpenSAFELY '
-        '(TPP-system practices only, about 38% of patients registered in England). The female rate grew '
+        '(TPP-system practices only, around 44% of patients registered in England). The female rate grew '
         '5.8x over nine years (0.16% to 0.92%) and the male rate 2.3x (0.69% to 1.63%). The female rate in '
         '2024/25 is now above the male rate of 2016/17, and the gap between the sexes is slowly narrowing.'
         '</div>',

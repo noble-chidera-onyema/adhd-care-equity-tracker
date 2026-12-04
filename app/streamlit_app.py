@@ -204,9 +204,9 @@ def render_overview_header():
             "note":  f"MHSDS, England, {k1['date'].strftime('%b %Y')}. Matches NHS England's published figure.",
         },
         {
-            "label": "Including community paediatrics, England",
+            "label": "May be waiting for ADHD assessment, incl. community paediatrics",
             "value": fmt_count_short(k2["value"]),
-            "note":  f"{k2['mhsds']:,} in MHSDS plus up to {k2['chs']:,} on community paediatrics lists (CHS SitRep), {k2['date'].strftime('%b %Y')}.",
+            "note":  f"{k2['date'].strftime('%b %Y')} estimate: {k2['mhsds']:,} in MHSDS plus up to {k2['chs']:,} on community paediatrics lists (CHS SitRep), which NHS England uses as a proxy.",
         },
         {
             "label": "Share waiting 104+ weeks",

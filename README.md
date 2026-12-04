@@ -81,7 +81,7 @@ ADHD waiting-time data is fragmented across UK jurisdictions. Scotland's neurode
 
 32.4% of MI-ADHD open referrals in December 2025 have unknown or unstated ethnicity. Per-capita disparity analysis from MI-ADHD alone is limited by this.
 
-OpenSAFELY covers about 24 million patients at practices using TPP software, roughly 38% of patients registered in England. Practices on other systems (mainly EMIS) are not in this analysis, and TPP practices are not spread evenly across England.
+OpenSAFELY's ADHD analysis uses GP practices running TPP software, which NHS England puts at around 44% of patients registered in England. Practices on other systems (mainly EMIS) are not in this analysis, and TPP practices are not spread evenly across England.
 
 The Children's Commissioner ethnicity shares are for children diagnosed in community health services, are not population-weighted, and come from data whose coverage is patchy across England.
 
@@ -91,7 +91,7 @@ This is an educational research artefact built as part of an MSc Applied AI port
 
 ## Corrections
 
-December 2026: earlier versions gave an England waiting list of 2.76 million, built on a community services figure of 2,197,176 transcribed from Commons Library briefing CBP-10551. NHS England's MI-ADHD Table 7 gives 172,677 for December 2025, so the combined figure is up to 735,157, the same total NHS England publishes. Earlier versions also described the Children's Commissioner ethnicity shares as referrals (they are diagnoses), gave the unknown-ethnicity share as 22.8%, the December 2024 share waiting 104+ weeks as 29%, OpenSAFELY coverage as 44%, and averaged medians in the time-to-prescription chart. All are corrected above and in the dashboard.
+December 2026: earlier versions gave an England waiting list of 2.76 million, built on a community services figure of 2,197,176 transcribed from Commons Library briefing CBP-10551. NHS England's MI-ADHD Table 7 gives 172,677 for December 2025, so the combined figure is up to 735,157, the same total NHS England publishes. Earlier versions also described the Children's Commissioner ethnicity shares as referrals (they are diagnoses), gave the unknown-ethnicity share as 22.8%, the December 2024 share waiting 104+ weeks as 29%, and averaged medians in the time-to-prescription chart. All are corrected above and in the dashboard. A correction made in early December 2026 changed OpenSAFELY coverage from 44% to 38%; that was wrong, since NHS England's analysis states around 44%, and it has been put back.
 
 ## Data sources
 

@@ -226,7 +226,7 @@ def _render_definitions():
 
             "<strong>OpenSAFELY:</strong> a secure analytics platform for GP records, run by the "
             "Bennett Institute at the University of Oxford. The ADHD analysis covers patients at "
-            "practices using TPP software: about 24 million people, roughly 38% of patients "
+            "practices using TPP software, which NHS England puts at around 44% of patients "
             "registered in England.",
 
             "<strong>Diagnosis prevalence:</strong> the share of patients registered with a GP who "
@@ -275,9 +275,9 @@ def _render_limitations():
             "for December 2025, and to a lesser extent November 2025, is incomplete, which affects "
             "indicators ADHD003 to ADHD007.",
 
-            "<strong>OpenSAFELY covers about 38% of patients.</strong> OpenSAFELY's ADHD analysis "
-            "uses data from GP practices running TPP software, about 24 million of roughly 64 "
-            "million registered patients. Practices on other systems (mainly EMIS) are not included, "
+            "<strong>OpenSAFELY covers around 44% of patients.</strong> OpenSAFELY's ADHD analysis "
+            "uses data from GP practices running TPP software, around 44% of registered patients "
+            "in England by NHS England's figure. Practices on other systems (mainly EMIS) are not included, "
             "and TPP practices are not spread evenly across England, so rates may differ from the "
             "national picture.",
 
