@@ -34,7 +34,7 @@ def apply_theme():
         page_title="ACE | ADHD Care Equity Tracker UK",
         page_icon=str(ASSETS_DIR / "favicon.svg"),
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="auto",
     )
     st.markdown(_css(), unsafe_allow_html=True)
 
@@ -49,7 +49,6 @@ def _css() -> str:
     .stDeployButton {{display: none;}}
     [data-testid="stDeployButton"] {{display: none;}}
     [data-testid="stToolbar"] {{display: none;}}
-    button[kind="header"] {{display: none;}}
     .viewerBadge_container__1QSob {{display: none !important;}}
     footer {{visibility: hidden;}}
     header[data-testid="stHeader"] {{
@@ -109,6 +108,42 @@ def _css() -> str:
     [data-testid="stSidebar"] .stButton button:focus {{
         box-shadow: none;
         outline: none;
+    }}
+
+    /* Current page */
+    [data-testid="stSidebar"] .stButton button[kind="primary"] {{
+        background: {p['bg']};
+        color: {p['navy']};
+        border-left-color: {p['navy']};
+        font-weight: 600;
+    }}
+
+    [data-testid="stSidebar"] .stButton button[kind="primary"]:hover {{
+        color: {p['navy']};
+        border-left-color: {p['navy']};
+    }}
+
+    /* === Header for pages other than Overview === */
+    .ace-page-header {{
+        padding: 1rem 0 1.25rem 0;
+        border-bottom: 1px solid {p['border']};
+        margin-bottom: 0.5rem;
+    }}
+
+    .ace-page-kicker {{
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: {p['ink_dim']};
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }}
+
+    h1.ace-page-title {{
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: {p['navy']};
+        margin: 0.3rem 0 0 0;
+        padding: 0;
     }}
 
     /* === Brand header === */
@@ -213,6 +248,22 @@ def _css() -> str:
         margin-top: 1rem;
     }}
 
+    .skeleton-title {{
+        height: 1.6rem;
+        width: 45%;
+        margin: 2.5rem 0 1rem 0;
+    }}
+
+    .skeleton-line {{
+        height: 0.9rem;
+        width: 100%;
+        margin-top: 0.6rem;
+    }}
+
+    .skeleton-line-short {{
+        width: 70%;
+    }}
+
     @keyframes shimmer {{
         0%   {{ background-position: 200% 0; }}
         100% {{ background-position: -200% 0; }}
@@ -260,6 +311,56 @@ def _css() -> str:
         max-width: 1320px;
         padding-top: 1.5rem;
         padding-bottom: 4rem;
+    }}
+
+    /* === Hidden helper script after navigation takes no space === */
+    [data-testid="stElementContainer"]:has(iframe[height="0"]),
+    .element-container:has(iframe[height="0"]) {{
+        display: none;
+    }}
+
+    /* === Phones and narrow screens === */
+    @media (max-width: 768px) {{
+        [data-testid="stSidebar"] {{
+            width: min(72vw, 260px) !important;
+            min-width: 0 !important;
+            box-shadow: 0 0 24px rgba(0, 0, 0, 0.18);
+        }}
+
+        [data-testid="stSidebar"] > div {{
+            width: 100% !important;
+        }}
+
+        .main .block-container,
+        [data-testid="stMainBlockContainer"] {{
+            padding-top: 3rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }}
+
+        .ace-brand {{ font-size: 1.3rem; }}
+        h1.ace-page-title {{ font-size: 1.5rem; }}
+        .ace-header {{ padding-bottom: 1rem; }}
+        .ace-freshness {{ margin-bottom: 1.25rem; }}
+        .kpi-card {{ padding: 1rem 1.1rem; }}
+        .kpi-value {{ font-size: 1.6rem; }}
+        .skeleton-chart {{ height: 16rem; }}
+
+        [data-testid="stSidebarCollapsedControl"] button {{
+            width: auto;
+            gap: 0.3rem;
+            padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+            background: {p['surface']};
+            border: 1px solid {p['border']};
+            border-radius: 6px;
+        }}
+
+        [data-testid="stSidebarCollapsedControl"] button::after {{
+            content: "Menu";
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: {p['navy']};
+        }}
     }}
 
     /* === Selection colour === */

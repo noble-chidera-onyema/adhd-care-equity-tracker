@@ -1,17 +1,30 @@
 """
 ADHD Care Equity Tracker UK: Streamlit app entry.
 
-v0.9: Methodology view wired. All five views now live. Dashboard
-feature-complete. Next: deployment to Streamlit Community Cloud.
+Overview shows the header, data freshness banner and KPI strip. The other pages
+open with their own heading and a loading skeleton, scrolled to the top.
 
 Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
 See LICENSE and NOTICE.md in the project root.
 """
 
-import streamlit as st
+import time
 
-from components.theme import apply_theme, kpi_card
+import streamlit as st
+import streamlit.components.v1 as components
+
+from components.theme import apply_theme, kpi_card, skeleton
 from data.loader import (
+    chart_data_share_by_band,
+    chart_data_inflow_outflow,
+    chart_data_stock_vs_flow,
+    chart_data_age_distribution,
+    chart_data_ethnicity_distribution,
+    chart_data_ethnicity_disparity,
+    chart_data_diagnosis_prevalence_by_sex,
+    chart_data_medication_6month_by_sex,
+    chart_data_time_to_prescription,
+    load_fact_table,
     data_freshness,
     kpi_open_referrals,
     kpi_total_waiting_list,
@@ -35,8 +48,57 @@ apply_theme()
 
 
 # --- View routing ---
+VIEWS = {
+    "overview": {
+        "label": "Overview",
+        "intro": None,
+        "render": render_overview,
+        "loaders": [],
+    },
+    "waiting_times": {
+        "label": "Waiting Times",
+        "intro": "How the open list is made up, how many referrals join and leave each month, "
+                 "and how much of the list's growth the published flows explain.",
+        "render": render_waiting_times,
+        "loaders": [chart_data_share_by_band, chart_data_inflow_outflow, chart_data_stock_vs_flow],
+    },
+    "demographics": {
+        "label": "Demographics",
+        "intro": "Who is on the open list by age and ethnicity, and how ADHD diagnoses "
+                 "compare with the child population.",
+        "render": render_demographics,
+        "loaders": [chart_data_age_distribution, chart_data_ethnicity_distribution,
+                    chart_data_ethnicity_disparity],
+    },
+    "trends": {
+        "label": "Trends",
+        "intro": "Nine years of OpenSAFELY GP records: recorded diagnosis, medication, "
+                 "and time from diagnosis to first prescription.",
+        "render": render_trends,
+        "loaders": [chart_data_diagnosis_prevalence_by_sex, chart_data_medication_6month_by_sex,
+                    chart_data_time_to_prescription],
+    },
+    "methodology": {
+        "label": "Methodology",
+        "intro": "Where the data comes from, how every headline figure is checked, "
+                 "and what the data cannot tell you.",
+        "render": render_methodology,
+        "loaders": [load_fact_table],
+    },
+}
+
 if "view" not in st.session_state:
     st.session_state["view"] = "overview"
+if "nav_count" not in st.session_state:
+    st.session_state["nav_count"] = 0
+
+
+def _go(view_key: str):
+    """Nav button callback: switch view and remember that the user navigated."""
+    if st.session_state["view"] != view_key:
+        st.session_state["view"] = view_key
+        st.session_state["just_navigated"] = True
+    st.session_state["nav_count"] += 1
 
 
 # --- Sidebar ---
@@ -53,16 +115,15 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    if st.button("Overview", key="nav_overview", use_container_width=True):
-        st.session_state["view"] = "overview"
-    if st.button("Waiting Times", key="nav_wait", use_container_width=True):
-        st.session_state["view"] = "waiting_times"
-    if st.button("Demographics", key="nav_demo", use_container_width=True):
-        st.session_state["view"] = "demographics"
-    if st.button("Trends", key="nav_trends", use_container_width=True):
-        st.session_state["view"] = "trends"
-    if st.button("Methodology", key="nav_method", use_container_width=True):
-        st.session_state["view"] = "methodology"
+    for key, spec in VIEWS.items():
+        st.button(
+            spec["label"],
+            key=f"nav_{key}",
+            use_container_width=True,
+            type="primary" if st.session_state["view"] == key else "secondary",
+            on_click=_go,
+            args=(key,),
+        )
 
     st.markdown(
         """
@@ -79,103 +140,169 @@ with st.sidebar:
     )
 
 
-# --- Header ---
-st.markdown(
-    """
-    <div class="ace-header">
-        <div class="ace-brand">ADHD Care Equity Tracker UK</div>
-        <div class="ace-tagline">
-            Public ADHD waiting-time data for England in one place. Built on NHS England,
-            Children's Commissioner, OpenSAFELY, and Commons Library sources published up to February 2026.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-# --- Data freshness banner ---
-fresh = data_freshness()
-SOURCE_PRETTY = {
-    "mi_adhd":         "NHS England MI-ADHD",
-    "opensafely":      "OpenSAFELY",
-    "cco":             "Children's Commissioner",
-    "commons_library": "Commons Library CBP-10551",
-}
-
-freshness_parts = []
-for src_key, src_name in SOURCE_PRETTY.items():
-    latest = fresh["sources_latest"].get(src_key)
-    if latest is not None:
-        freshness_parts.append(f"<strong>{src_name}</strong> through {latest.strftime('%b %Y')}")
-
-freshness_html = " · ".join(freshness_parts)
-parquet_str = fresh["parquet_built"].strftime("%d %b %Y")
-
-st.markdown(
-    f"""
-    <div class="ace-freshness">
-        {freshness_html}<br>
-        Harmonised fact table built {parquet_str}. Data refreshes when source publishers release new files.
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-# --- KPI strip ---
-k1 = kpi_open_referrals()
-k2 = kpi_total_waiting_list()
-k3 = kpi_share_104_weeks()
-k4 = kpi_female_diagnosis_growth()
-k5 = kpi_asian_underrepresentation()
-
-KPI_CARDS = [
-    {
-        "label": "Open ADHD referrals, mental health services",
-        "value": fmt_count(k1["value"]),
-        "note":  f"MHSDS, England, {k1['date'].strftime('%b %Y')}. Matches NHS England's published figure.",
-    },
-    {
-        "label": "Including community paediatrics, England",
-        "value": fmt_count_short(k2["value"]),
-        "note":  f"{k2['mhsds']:,} in MHSDS plus up to {k2['chs']:,} on community paediatrics lists (CHS SitRep), {k2['date'].strftime('%b %Y')}.",
-    },
-    {
-        "label": "Share waiting 104+ weeks",
-        "value": fmt_pct(k3["value"]),
-        "note":  f"Up from {fmt_pct(k3['first_value'])} in {k3['first_date'].strftime('%b %Y')}.",
-    },
-    {
-        "label": "Female recorded ADHD prevalence, growth",
-        "value": fmt_multiplier(k4["multiplier"]),
-        "note":  f"OpenSAFELY GP records, {k4['first_date'].year}/{(k4['first_date'].year + 1) % 100:02d} to {k4['last_date'].year}/{(k4['last_date'].year + 1) % 100:02d}.",
-    },
-    {
-        "label": "Asian children, share of ADHD diagnoses",
-        "value": fmt_ratio(k5["ratio"]),
-        "note":  f"{k5['referral_share_pct']:.1f}% of children diagnosed with ADHD vs ~{k5['census_share_pct']:.0f}% of all children. CCO Oct 2024, 2022-24 data.",
-    },
-]
-
-cols = st.columns(5, gap="medium")
-for col, kpi in zip(cols, KPI_CARDS):
-    with col:
-        st.markdown(kpi_card(**kpi), unsafe_allow_html=True)
-
-
-# --- View content ---
 view = st.session_state["view"]
+spec = VIEWS[view]
+
+
+def render_overview_header():
+    """Brand header, data freshness banner and KPI strip. Overview page only."""
+    # --- Header ---
+    st.markdown(
+        """
+        <div class="ace-header">
+            <div class="ace-brand">ADHD Care Equity Tracker UK</div>
+            <div class="ace-tagline">
+                Public ADHD waiting-time data for England in one place. Built on NHS England,
+                Children's Commissioner, OpenSAFELY, and Commons Library sources published up to February 2026.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+    # --- Data freshness banner ---
+    fresh = data_freshness()
+    SOURCE_PRETTY = {
+        "mi_adhd":         "NHS England MI-ADHD",
+        "opensafely":      "OpenSAFELY",
+        "cco":             "Children's Commissioner",
+        "commons_library": "Commons Library CBP-10551",
+    }
+
+    freshness_parts = []
+    for src_key, src_name in SOURCE_PRETTY.items():
+        latest = fresh["sources_latest"].get(src_key)
+        if latest is not None:
+            freshness_parts.append(f"<strong>{src_name}</strong> through {latest.strftime('%b %Y')}")
+
+    freshness_html = " · ".join(freshness_parts)
+    parquet_str = fresh["parquet_built"].strftime("%d %b %Y")
+
+    st.markdown(
+        f"""
+        <div class="ace-freshness">
+            {freshness_html}<br>
+            Harmonised fact table built {parquet_str}. Data refreshes when source publishers release new files.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+    # --- KPI strip ---
+    k1 = kpi_open_referrals()
+    k2 = kpi_total_waiting_list()
+    k3 = kpi_share_104_weeks()
+    k4 = kpi_female_diagnosis_growth()
+    k5 = kpi_asian_underrepresentation()
+
+    KPI_CARDS = [
+        {
+            "label": "Open ADHD referrals, mental health services",
+            "value": fmt_count(k1["value"]),
+            "note":  f"MHSDS, England, {k1['date'].strftime('%b %Y')}. Matches NHS England's published figure.",
+        },
+        {
+            "label": "Including community paediatrics, England",
+            "value": fmt_count_short(k2["value"]),
+            "note":  f"{k2['mhsds']:,} in MHSDS plus up to {k2['chs']:,} on community paediatrics lists (CHS SitRep), {k2['date'].strftime('%b %Y')}.",
+        },
+        {
+            "label": "Share waiting 104+ weeks",
+            "value": fmt_pct(k3["value"]),
+            "note":  f"Up from {fmt_pct(k3['first_value'])} in {k3['first_date'].strftime('%b %Y')}.",
+        },
+        {
+            "label": "Female recorded ADHD prevalence, growth",
+            "value": fmt_multiplier(k4["multiplier"]),
+            "note":  f"OpenSAFELY GP records, {k4['first_date'].year}/{(k4['first_date'].year + 1) % 100:02d} to {k4['last_date'].year}/{(k4['last_date'].year + 1) % 100:02d}.",
+        },
+        {
+            "label": "Asian children, share of ADHD diagnoses",
+            "value": fmt_ratio(k5["ratio"]),
+            "note":  f"{k5['referral_share_pct']:.1f}% of children diagnosed with ADHD vs ~{k5['census_share_pct']:.0f}% of all children. CCO Oct 2024, 2022-24 data.",
+        },
+    ]
+
+    cols = st.columns(5, gap="medium")
+    for col, kpi in zip(cols, KPI_CARDS):
+        with col:
+            st.markdown(kpi_card(**kpi), unsafe_allow_html=True)
+
+
+def render_page_header(spec: dict):
+    """Compact header for the other pages, so a page change is obvious at a glance."""
+    st.markdown(
+        f"""
+        <div class="ace-page-header">
+            <div class="ace-page-kicker">ADHD Care Equity Tracker UK</div>
+            <h1 class="ace-page-title">{spec['label']}</h1>
+            <div class="ace-tagline">{spec['intro']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_skeleton():
+    st.markdown(
+        '<div class="ace-skeleton-wrap">'
+        + skeleton("skeleton-title")
+        + skeleton("skeleton-line")
+        + skeleton("skeleton-line skeleton-line-short")
+        + skeleton("skeleton-chart")
+        + skeleton("skeleton-title")
+        + skeleton("skeleton-chart")
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+just_navigated = st.session_state.pop("just_navigated", False)
+
+# --- After navigation: close the sidebar on narrow screens and jump to the top ---
+# Runs before the page content so the skeleton is in view while the data loads.
+if just_navigated:
+    components.html(
+        f"""
+        <script>
+        // nav {st.session_state["nav_count"]}
+        const doc = window.parent.document;
+        const main = doc.querySelector('[data-testid="stMain"]') || doc.querySelector('section.main');
+        if (main) main.scrollTo({{top: 0}});
+        window.parent.scrollTo({{top: 0}});
+        if (window.parent.innerWidth < 768) {{
+            const close = doc.querySelector('[data-testid="stSidebarCollapseButton"] button');
+            const sidebar = doc.querySelector('[data-testid="stSidebar"]');
+            if (close && sidebar && sidebar.getAttribute('aria-expanded') === 'true') close.click();
+        }}
+        </script>
+        """,
+        height=0,
+    )
+
+
+# --- Page content ---
 if view == "overview":
+    render_overview_header()
     render_overview()
-elif view == "waiting_times":
-    render_waiting_times()
-elif view == "demographics":
-    render_demographics()
-elif view == "trends":
-    render_trends()
-elif view == "methodology":
-    render_methodology()
+else:
+    render_page_header(spec)
+    body_slot = st.empty()
+    if just_navigated:
+        # Show the skeleton while this page's data loads, and for long enough to be seen,
+        # so the switch from the previous page is visible even when the data is cached.
+        with body_slot.container():
+            render_skeleton()
+        started = time.monotonic()
+        for loader in spec["loaders"]:
+            loader()
+        remaining = 0.45 - (time.monotonic() - started)
+        if remaining > 0:
+            time.sleep(remaining)
+    with body_slot.container():
+        spec["render"]()
 
 
 # --- Footer ---
