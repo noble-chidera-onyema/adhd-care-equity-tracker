@@ -1,7 +1,7 @@
 """
 app/views/demographics.py: Demographics view.
 
-Three sections: age distribution, ethnicity distribution, and the
+Four sections: age, gender and ethnicity of the open list, and the
 disparity chart (CCO ADHD diagnosis shares vs Census 2021 child population shares).
 
 Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from data.loader import (
+    chart_data_gender_distribution,
     chart_data_age_distribution,
     chart_data_ethnicity_distribution,
     chart_data_ethnicity_disparity,
@@ -23,8 +24,57 @@ from data.loader import (
 
 def render():
     _render_age()
+    _render_gender()
     _render_ethnicity()
     _render_disparity()
+
+
+def _render_gender():
+    st.markdown(
+        '<div class="ace-section-title">Open list by gender</div>',
+        unsafe_allow_html=True,
+    )
+    data = chart_data_gender_distribution()
+    latest = data["date_start"].iloc[0]
+    female = data.loc[data["sex"] == "female", "share"].sum()
+    male = data.loc[data["sex"] == "male", "share"].sum()
+    st.markdown(
+        f'<div class="ace-section-intro">'
+        f'Open ADHD referrals by gender at {latest.strftime("%B %Y")}. Women and girls are '
+        f'{female:.0%} of the list and men and boys {male:.0%}. That fits the faster growth in '
+        f'recorded diagnoses among women shown on the Trends page.'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+    data = data.copy()
+    data["text"] = data.apply(lambda r: f"{r['value']:,.0f} ({r['share']:.1%})", axis=1)
+    fig = px.bar(
+        data.sort_values("value"),
+        x="value",
+        y="label",
+        text="text",
+        orientation="h",
+        color_discrete_sequence=["#1F4E79"],
+        labels={"value": "Open referrals", "label": ""},
+    )
+    fig.update_traces(textposition="outside", cliponaxis=False, textfont=dict(color=INK, size=11))
+    fig.update_layout(
+        height=320,
+        margin=dict(l=10, r=100, t=10, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=PLOTLY_FONT,
+        xaxis={**plotly_axis_style(title_text="Open referrals", tickformat=","),
+               "range": [0, data["value"].max() * 1.25]},
+        yaxis=plotly_axis_style(title_text=""),
+    )
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.markdown(
+        '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
+        'Source: NHS England MI-ADHD (November 2026 release), indicator ADHD003 by Gender breakdown.'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def _render_age():
@@ -39,7 +89,9 @@ def _render_age():
     st.markdown(
         f'<div class="ace-section-intro">'
         f'Open ADHD referrals by age group at {latest.strftime("%B %Y")}. '
-        f'Adults aged 25 and over make up just over half of the list.'
+        f'Adults aged 25 and over make up just over half of the list '
+        f'({data.loc[data["age_band_short"] == "25+", "share"].sum():.0%}), and children aged 5 to 17 '
+        f'about a quarter. Children assessed in community paediatrics are not in this count.'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -78,9 +130,9 @@ def _render_age():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS England MI-ADHD (February 2026 release), indicator ADHD003 by Age Group breakdown. '
-        'See <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/03_mi_adhd_eda.ipynb" '
-        'style="color: #1F4E79;">notebook 03</a>, Chart 3.'
+        'Source: NHS England MI-ADHD (November 2026 release), indicator ADHD003 by Age Group breakdown. '
+        'See <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/02b_mi_adhd_2026_releases.ipynb" '
+        'style="color: #1F4E79;">notebook 02b</a>.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -103,7 +155,9 @@ def _render_ethnicity():
         f'Open ADHD referrals by ethnicity at {latest.strftime("%B %Y")}. '
         f'These are raw counts; the next section compares groups with their share of the population. '
         f'"UNKNOWN" ({unknown:.1%}) and "Not stated" ({not_stated:.1%}) together cover '
-        f'{unknown + not_stated:.1%} of the list, which limits any per-capita analysis from MI-ADHD alone.'
+        f'{unknown + not_stated:.1%} of the list, up from 32.4% in December 2025 (as first published). '
+        f'Nearly half the list has no usable ethnicity, so per-capita analysis by ethnicity from MI-ADHD '
+        f'is not possible; the disparity section below uses the Children\'s Commissioner report instead.'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -145,8 +199,11 @@ def _render_ethnicity():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS England MI-ADHD (February 2026 release), indicator ADHD003 by Ethnicity breakdown. '
-        'See <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/03_mi_adhd_eda.ipynb" '
+        'Source: NHS England MI-ADHD (November 2026 release), indicator ADHD003 by Ethnicity breakdown. '
+        'The two separate unknown codes NHS England publishes ("UNKNOWN" and "Not Known") are combined. '
+        'See <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/02b_mi_adhd_2026_releases.ipynb" '
+        'style="color: #1F4E79;">notebook 02b</a>; the December 2025 baseline is in '
+        '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/03_mi_adhd_eda.ipynb" '
         'style="color: #1F4E79;">notebook 03</a>, Chart 4.'
         '</div>',
         unsafe_allow_html=True,

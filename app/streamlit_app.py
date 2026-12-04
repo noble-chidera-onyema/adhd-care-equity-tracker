@@ -27,12 +27,11 @@ from data.loader import (
     load_fact_table,
     data_freshness,
     kpi_open_referrals,
-    kpi_total_waiting_list,
+    kpi_no_first_contact,
     kpi_share_104_weeks,
     kpi_female_diagnosis_growth,
     kpi_asian_underrepresentation,
     fmt_count,
-    fmt_count_short,
     fmt_pct,
     fmt_multiplier,
     fmt_ratio,
@@ -41,6 +40,7 @@ from views.overview import render as render_overview
 from views.waiting_times import render as render_waiting_times
 from views.demographics import render as render_demographics
 from views.trends import render as render_trends
+from views.regions import render as render_regions
 from views.methodology import render as render_methodology
 
 # --- Page setup ---
@@ -57,18 +57,26 @@ VIEWS = {
     },
     "waiting_times": {
         "label": "Waiting Times",
-        "intro": "How the open list is made up, how many referrals join and leave each month, "
-                 "and how much of the list's growth the published flows explain.",
+        "intro": "How long people have been waiting, how many have not yet had a first contact, "
+                 "how many referrals join and leave each month, and how much of the list's growth "
+                 "the published flows explain.",
         "render": render_waiting_times,
         "loaders": [chart_data_share_by_band, chart_data_inflow_outflow, chart_data_stock_vs_flow],
     },
     "demographics": {
         "label": "Demographics",
-        "intro": "Who is on the open list by age and ethnicity, and how ADHD diagnoses "
+        "intro": "Who is on the open list by age, gender and ethnicity, and how ADHD diagnoses "
                  "compare with the child population.",
         "render": render_demographics,
         "loaders": [chart_data_age_distribution, chart_data_ethnicity_distribution,
                     chart_data_ethnicity_disparity],
+    },
+    "regions": {
+        "label": "Regions and ICBs",
+        "intro": "How the open list compares across NHS regions and the 36 integrated care boards, "
+                 "per 1,000 registered patients, with the share waiting longest and the share not yet seen.",
+        "render": render_regions,
+        "loaders": [load_fact_table],
     },
     "trends": {
         "label": "Trends",
@@ -153,7 +161,8 @@ def render_overview_header():
             <div class="ace-brand">ADHD Care Equity Tracker UK</div>
             <div class="ace-tagline">
                 Public ADHD waiting-time data for England in one place. Built on NHS England,
-                Children's Commissioner, OpenSAFELY, and Commons Library sources published up to February 2026.
+                Children's Commissioner, OpenSAFELY, and Commons Library sources published up to November 2026.
+                Covers England only; Scotland, Wales and Northern Ireland publish separately.
             </div>
         </div>
         """,
@@ -174,7 +183,10 @@ def render_overview_header():
     for src_key, src_name in SOURCE_PRETTY.items():
         latest = fresh["sources_latest"].get(src_key)
         if latest is not None:
-            freshness_parts.append(f"<strong>{src_name}</strong> through {latest.strftime('%b %Y')}")
+            part = f"<strong>{src_name}</strong> through {latest.strftime('%b %Y')}"
+            if src_key == "mi_adhd" and fresh.get("mi_adhd_release"):
+                part += f" ({fresh['mi_adhd_release']} release)"
+            freshness_parts.append(part)
 
     freshness_html = " · ".join(freshness_parts)
     parquet_str = fresh["parquet_built"].strftime("%d %b %Y")
@@ -192,26 +204,38 @@ def render_overview_header():
 
     # --- KPI strip ---
     k1 = kpi_open_referrals()
-    k2 = kpi_total_waiting_list()
+    k2 = kpi_no_first_contact()
     k3 = kpi_share_104_weeks()
     k4 = kpi_female_diagnosis_growth()
     k5 = kpi_asian_underrepresentation()
+
+    growth_note = ""
+    if k1["year_ago_value"]:
+        growth = k1["value"] / k1["year_ago_value"] - 1
+        growth_note = f" Up {growth:.0%} on {k1['year_ago_date'].strftime('%b %Y')} ({k1['year_ago_value']:,})."
+
+    share_note = f"{k3['count']:,} referrals in {k3['date'].strftime('%b %Y')}."
+    if k3["first_value"] is not None:
+        share_note = (
+            f"{k3['count']:,} referrals, up from {k3['first_count']:,} in {k3['first_date'].strftime('%b %Y')}. "
+            f"The share fell from {fmt_pct(k3['first_value'])} as new referrals joined."
+        )
 
     KPI_CARDS = [
         {
             "label": "Open ADHD referrals, mental health services",
             "value": fmt_count(k1["value"]),
-            "note":  f"MHSDS, England, {k1['date'].strftime('%b %Y')}. Matches NHS England's published figure.",
+            "note":  f"England, {k1['date'].strftime('%b %Y')}. Matches NHS England's published figure.{growth_note}",
         },
         {
-            "label": "May be waiting for ADHD assessment, incl. community paediatrics",
-            "value": fmt_count_short(k2["value"]),
-            "note":  f"{k2['date'].strftime('%b %Y')} estimate: {k2['mhsds']:,} in MHSDS plus up to {k2['chs']:,} on community paediatrics lists (CHS SitRep), which NHS England uses as a proxy.",
+            "label": "No first contact yet",
+            "value": fmt_pct(k2["value"]),
+            "note":  f"{k2['count']:,} open referrals with no first contact recorded, {k2['date'].strftime('%b %Y')}.",
         },
         {
             "label": "Share waiting 104+ weeks",
             "value": fmt_pct(k3["value"]),
-            "note":  f"Up from {fmt_pct(k3['first_value'])} in {k3['first_date'].strftime('%b %Y')}.",
+            "note":  share_note,
         },
         {
             "label": "Female recorded ADHD prevalence, growth",
@@ -221,7 +245,7 @@ def render_overview_header():
         {
             "label": "Asian children, share of ADHD diagnoses",
             "value": fmt_ratio(k5["ratio"]),
-            "note":  f"{k5['referral_share_pct']:.1f}% of children diagnosed with ADHD vs ~{k5['census_share_pct']:.0f}% of all children. CCO Oct 2024, 2022-24 data.",
+            "note":  f"{k5['diagnosis_share_pct']:.1f}% of children diagnosed with ADHD vs ~{k5['census_share_pct']:.0f}% of all children. CCO Oct 2024, 2022-24 data.",
         },
     ]
 

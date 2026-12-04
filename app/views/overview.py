@@ -9,6 +9,7 @@ import streamlit as st
 
 from data.loader import (
     chart_data_open_referrals_by_band,
+    kpi_open_referrals,
     plotly_axis_style,
     PLOTLY_FONT,
     WAITING_BAND_ORDER,
@@ -21,13 +22,16 @@ def render():
         '<div class="ace-section-title">Open ADHD referrals by waiting band, England</div>',
         unsafe_allow_html=True,
     )
+    k = kpi_open_referrals()
     st.markdown(
         '<div class="ace-section-intro">'
         'Open referrals in NHS mental health services that may be for an ADHD assessment, at the end '
-        'of each month from December 2024 to the latest published month, split by how long each has '
-        'been waiting. The 104+ weeks band grew fastest, both in number and as a share of the list. '
-        'Part of the overall rise is a recording effect rather than new demand: the list jumped by about '
-        '83,000 in February 2025, when net new referrals that month were under 2,000.'
+        f'of each month from December 2024 to {k["date"].strftime("%B %Y")}, split by how long each has '
+        f'been open. The list reached {k["value"]:,} in {k["date"].strftime("%B %Y")}, up from '
+        f'{k["year_ago_value"]:,} a year earlier. Part of the rise is a recording effect rather than new '
+        'demand: the list jumped by about 83,000 in February 2025, when net new referrals that month were '
+        'under 2,000, and later releases have revised several months upwards as providers submitted late '
+        'data (see Waiting Times).'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -71,12 +75,13 @@ def render():
 
     st.markdown(
         '<div style="font-size: 0.8rem; color: #555555; margin-top: 0.5rem; line-height: 1.5;">'
-        'Source: NHS England MI-ADHD (February 2026 release), indicators ADHD003a to ADHD003d summed across age groups. '
-        'Matches the official December 2025 figure of 562,480 (see '
-        '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/02_mi_adhd_ingestion.ipynb" '
-        'style="color: #1F4E79;">notebook 02</a>). NHS England notes that this count includes some '
-        'referrals for other conditions such as dyslexia and Tourette syndrome, that some people stay on '
-        'the list after diagnosis, and that one provider\'s November and December 2025 data is incomplete.'
+        f'Source: NHS England MI-ADHD, February, August and November 2026 releases, indicators ADHD003a to '
+        f'ADHD003d summed across age groups. Each month comes from the latest release that covers it; '
+        f'{k["date"].strftime("%B %Y")} matches the published {k["value"]:,} (see '
+        '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker/blob/main/notebooks/02b_mi_adhd_2026_releases.ipynb" '
+        'style="color: #1F4E79;">notebook 02b</a>). NHS England notes that this count includes some '
+        'referrals for other conditions such as dyslexia and Tourette syndrome, and that some people stay on '
+        'the list after diagnosis.'
         '</div>',
         unsafe_allow_html=True,
     )

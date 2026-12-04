@@ -53,18 +53,17 @@ CENSUS_2021_CHILD_SHARES = {
 }
 
 
-# Community paediatrics waiting list, December 2025: people who may be waiting
-# for an ADHD assessment in community health services (CHS SitRep). Source:
-# NHS England, ADHD Management Information, February 2026 release, Table 7.
-# Community paediatrics is a proxy: it includes other activity and no adults.
-CHS_COMMUNITY_PAEDIATRICS_DEC_2025 = 172_677
-
-
 WAITING_BAND_MAP = {
     "ADHD003a": "Up to 13 weeks",
     "ADHD003b": "13 to 52 weeks",
     "ADHD003c": "52 to 104 weeks",
     "ADHD003d": "104 weeks or more",
+}
+NO_CONTACT_BAND_MAP = {
+    "ADHD004a": "Up to 13 weeks",
+    "ADHD004b": "13 to 52 weeks",
+    "ADHD004c": "52 to 104 weeks",
+    "ADHD004d": "104 weeks or more",
 }
 WAITING_BAND_ORDER = ["Up to 13 weeks", "13 to 52 weeks", "52 to 104 weeks", "104 weeks or more"]
 WAITING_BAND_COLOURS = {
@@ -83,6 +82,9 @@ AGE_BAND_ORDER = [
     "People aged Unknown",
 ]
 
+CHILD_BANDS = ["People aged 0 to 4", "People aged 5 to 17"]
+ADULT_BANDS = ["People aged 18 to 24", "People aged 25+"]
+
 
 @st.cache_data(ttl=3600)
 def load_fact_table() -> pd.DataFrame:
@@ -91,7 +93,30 @@ def load_fact_table() -> pd.DataFrame:
             f"adhd_atlas_fact.parquet not found at {PARQUET_PATH}. "
             "Run notebooks/06_harmonisation_duckdb.ipynb to generate it."
         )
-    return pd.read_parquet(PARQUET_PATH)
+    df = pd.read_parquet(PARQUET_PATH)
+    df["date_start"] = pd.to_datetime(df["date_start"])
+    return df
+
+
+def _mi_national(df: pd.DataFrame) -> pd.Series:
+    """Rows for national MI-ADHD counts broken down by age group (the England total)."""
+    return (
+        (df["source"] == "mi_adhd")
+        & (df["geo_level"] == "national")
+        & (df["age_band_raw"].notna())
+    )
+
+
+def _national_total(df: pd.DataFrame, code: str) -> pd.Series:
+    """England total by month for one MI-ADHD indicator."""
+    m = _mi_national(df) & (df["measure_code"] == code)
+    return df.loc[m].groupby("date_start")["value"].sum().sort_index()
+
+
+def _release_of(df: pd.DataFrame, month) -> str:
+    m = _mi_national(df) & (df["measure_code"] == "ADHD003") & (df["date_start"] == month)
+    notes = df.loc[m, "notes"].dropna()
+    return notes.iloc[0].replace("MI-ADHD ", "").replace(" release", "") if not notes.empty else ""
 
 
 # --- Data freshness ---
@@ -105,68 +130,84 @@ def data_freshness() -> dict:
         if not sub.empty:
             sources_latest[src] = sub["date_start"].max()
     parquet_mtime = datetime.fromtimestamp(PARQUET_PATH.stat().st_mtime)
-    return {"sources_latest": sources_latest, "parquet_built": parquet_mtime}
+    latest = sources_latest.get("mi_adhd")
+    return {
+        "sources_latest": sources_latest,
+        "parquet_built": parquet_mtime,
+        "mi_adhd_release": _release_of(df, latest) if latest is not None else "",
+    }
 
 
 # --- KPI computations ---
 
 @st.cache_data(ttl=3600)
 def kpi_open_referrals() -> dict:
+    """Open referrals in mental health services, England, latest month, and a year earlier."""
     df = load_fact_table()
-    mask = (
-        (df["source"] == "mi_adhd")
-        & (df["measure_code"] == "ADHD003")
-        & (df["age_band_raw"].notna())
-    )
-    latest = df.loc[mask, "date_start"].max()
-    total = df.loc[mask & (df["date_start"] == latest), "value"].sum()
-    return {"value": int(total), "date": latest}
+    s = _national_total(df, "ADHD003")
+    latest = s.index.max()
+    year_ago = latest - pd.DateOffset(years=1)
+    return {
+        "value": int(s[latest]),
+        "date": latest,
+        "release": _release_of(df, latest),
+        "year_ago_value": int(s[year_ago]) if year_ago in s.index else None,
+        "year_ago_date": year_ago,
+    }
 
 
 @st.cache_data(ttl=3600)
-def kpi_total_waiting_list() -> dict:
-    """Open referrals in mental health services plus the community paediatrics
-    list, England, December 2025. NHS England publishes the same total
-    (up to 735,157) in the February 2026 MI-ADHD release."""
-    mhsds = kpi_open_referrals()
+def kpi_combined_estimate() -> dict:
+    """Mental health services plus the community paediatrics list, paired within one release.
+    NHS England stopped publishing the community paediatrics measure in MI-ADHD after the
+    August 2026 release, so the latest combined month is June 2026."""
+    df = load_fact_table()
+    sub = df[df["source"] == "mi_adhd_combined"]
+    latest = sub["date_start"].max()
+    row = sub[sub["date_start"] == latest].set_index("measure_code")
     return {
-        "value": mhsds["value"] + CHS_COMMUNITY_PAEDIATRICS_DEC_2025,
-        "mhsds": mhsds["value"],
-        "chs": CHS_COMMUNITY_PAEDIATRICS_DEC_2025,
-        "date": mhsds["date"],
+        "value": int(row.loc["combined_total", "value"]),
+        "mental_health": int(row.loc["combined_mental_health", "value"]),
+        "community_paediatrics": int(row.loc["combined_community_paediatrics", "value"]),
+        "date": latest,
+        "release": row.loc["combined_total", "notes"].replace("MI-ADHD ", "").replace(" release", ""),
+    }
+
+
+@st.cache_data(ttl=3600)
+def kpi_no_first_contact() -> dict:
+    """Share of the open list with no first contact recorded (ADHD004 / ADHD003)."""
+    df = load_fact_table()
+    total = _national_total(df, "ADHD003")
+    nc = _national_total(df, "ADHD004")
+    latest = total.index.max()
+    return {
+        "value": float(nc[latest] / total[latest]),
+        "count": int(nc[latest]),
+        "date": latest,
     }
 
 
 @st.cache_data(ttl=3600)
 def kpi_share_104_weeks() -> dict:
+    """Share and number of open referrals open 104 weeks or more, latest month and a year earlier."""
     df = load_fact_table()
-    mask_total = (
-        (df["source"] == "mi_adhd")
-        & (df["measure_code"] == "ADHD003")
-        & (df["age_band_raw"].notna())
-    )
-    latest = df.loc[mask_total, "date_start"].max()
-    total = df.loc[mask_total & (df["date_start"] == latest), "value"].sum()
-
-    band = df.loc[
-        (df["source"] == "mi_adhd")
-        & (df["measure_code"] == "ADHD003d")
-        & (df["date_start"] == latest)
-        & (df["age_band_raw"].notna()),
-        "value"
-    ].sum()
-
-    share = band / total if total > 0 else 0
-
-    shares = chart_data_share_by_band()
-    band_104 = shares[shares["band"] == WAITING_BAND_MAP["ADHD003d"]].sort_values("date_start")
-    first = band_104.iloc[0]
-    return {
-        "value": share,
+    total = _national_total(df, "ADHD003")
+    band = _national_total(df, "ADHD003d")
+    latest = total.index.max()
+    year_ago = latest - pd.DateOffset(years=1)
+    out = {
+        "value": float(band[latest] / total[latest]),
+        "count": int(band[latest]),
         "date": latest,
-        "first_value": float(first["share"]),
-        "first_date": first["date_start"],
+        "first_value": None,
+        "first_count": None,
+        "first_date": year_ago,
     }
+    if year_ago in total.index:
+        out["first_value"] = float(band[year_ago] / total[year_ago])
+        out["first_count"] = int(band[year_ago])
+    return out
 
 
 @st.cache_data(ttl=3600)
@@ -205,32 +246,28 @@ def kpi_asian_underrepresentation() -> dict:
     df = load_fact_table()
     row = df.loc[
         (df["source"] == "cco")
-        & (df["measure_code"] == "ADHD_referral_share_by_ethnicity")
+        & (df["measure_code"] == "ADHD_diagnosis_share_by_ethnicity")
         & (df["ethnicity_coarse"] == "asian"),
         "value"
     ]
     if row.empty:
         return {"ratio": None}
 
-    referral_share = float(row.iloc[0])
+    diagnosis_share = float(row.iloc[0])
     census_share = CENSUS_2021_CHILD_SHARES["asian"]
     return {
-        "ratio": census_share / referral_share,
-        "referral_share_pct": referral_share,
+        "ratio": census_share / diagnosis_share,
+        "diagnosis_share_pct": diagnosis_share,
         "census_share_pct": census_share,
     }
 
 
-# --- Chart data ---
+# --- Chart data: national ---
 
 @st.cache_data(ttl=3600)
 def chart_data_open_referrals_by_band() -> pd.DataFrame:
     df = load_fact_table()
-    sub = df.loc[
-        (df["source"] == "mi_adhd")
-        & (df["measure_code"].isin(WAITING_BAND_MAP.keys()))
-        & (df["age_band_raw"].notna())
-    ]
+    sub = df.loc[_mi_national(df) & (df["measure_code"].isin(WAITING_BAND_MAP.keys()))]
     out = (
         sub.groupby(["date_start", "measure_code"], as_index=False)
            .agg(value=("value", "sum"))
@@ -254,11 +291,7 @@ def chart_data_share_by_band() -> pd.DataFrame:
 @st.cache_data(ttl=3600)
 def chart_data_inflow_outflow() -> pd.DataFrame:
     df = load_fact_table()
-    sub = df.loc[
-        (df["source"] == "mi_adhd")
-        & (df["measure_code"].isin(["ADHD006", "ADHD007"]))
-        & (df["age_band_raw"].notna())
-    ]
+    sub = df.loc[_mi_national(df) & (df["measure_code"].isin(["ADHD006", "ADHD007"]))]
     out = (
         sub.groupby(["date_start", "measure_code"], as_index=False)
            .agg(value=("value", "sum"))
@@ -272,44 +305,94 @@ def chart_data_inflow_outflow() -> pd.DataFrame:
 
 @st.cache_data(ttl=3600)
 def chart_data_stock_vs_flow() -> pd.DataFrame:
+    """Monthly change in the open list against net flow, using only months from the
+    latest release, so revisions between releases do not leak into the comparison."""
     df = load_fact_table()
+    latest = df.loc[_mi_national(df) & (df["measure_code"] == "ADHD003"), "date_start"].max()
+    release_note = df.loc[
+        _mi_national(df) & (df["measure_code"] == "ADHD003") & (df["date_start"] == latest), "notes"
+    ].iloc[0]
+    one = df[_mi_national(df) & (df["notes"] == release_note)]
 
-    stock = (
-        df.loc[
-            (df["source"] == "mi_adhd")
-            & (df["measure_code"] == "ADHD003")
-            & (df["age_band_raw"].notna())
-        ]
-        .groupby("date_start", as_index=False)["value"]
-        .sum()
-        .rename(columns={"value": "open_list"})
-    )
-    stock["observed_change"] = stock["open_list"].diff()
+    def total(code):
+        return one[one["measure_code"] == code].groupby("date_start")["value"].sum()
 
-    flow = (
-        df.loc[
-            (df["source"] == "mi_adhd")
-            & (df["measure_code"].isin(["ADHD006", "ADHD007"]))
-            & (df["age_band_raw"].notna())
-        ]
-        .groupby(["date_start", "measure_code"], as_index=False)["value"]
-        .sum()
-    )
-    flow_pivot = flow.pivot(index="date_start", columns="measure_code", values="value").reset_index()
-    flow_pivot["net_flow"] = flow_pivot.get("ADHD007", 0) - flow_pivot.get("ADHD006", 0)
-
-    out = stock.merge(flow_pivot[["date_start", "net_flow"]], on="date_start", how="left")
+    out = pd.DataFrame({"open_list": total("ADHD003"), "new": total("ADHD007"), "closed": total("ADHD006")})
+    out = out.sort_index()
+    out["net_flow"] = out["new"] - out["closed"]
+    out["observed_change"] = out["open_list"].diff()
+    out = out.reset_index(names="date_start")
+    out.attrs["release"] = release_note
     return out
+
+
+@st.cache_data(ttl=3600)
+def stock_vs_flow_summary() -> dict:
+    data = chart_data_stock_vs_flow()
+    change = data["open_list"].iloc[-1] - data["open_list"].iloc[0]
+    net = data["net_flow"].iloc[1:].sum()
+    return {
+        "start": data["date_start"].iloc[0],
+        "end": data["date_start"].iloc[-1],
+        "change": float(change),
+        "net_flow": float(net),
+        "explained_share": float(net / change) if change else None,
+        "unexplained": float(change - net),
+        "months_positive": int((data["net_flow"] > 0).sum()),
+        "months": int(len(data)),
+        "release": data.attrs.get("release", ""),
+    }
+
+
+@st.cache_data(ttl=3600)
+def chart_data_first_contact() -> pd.DataFrame:
+    """Open list split by whether a first contact has been recorded (ADHD004 and ADHD005)."""
+    df = load_fact_table()
+    out = pd.DataFrame({
+        "No first contact recorded": _national_total(df, "ADHD004"),
+        "First contact recorded, still waiting": _national_total(df, "ADHD005"),
+    }).reset_index(names="date_start")
+    return out.melt(id_vars="date_start", var_name="status", value_name="value")
+
+
+@st.cache_data(ttl=3600)
+def chart_data_no_contact_bands() -> pd.DataFrame:
+    """How long referrals with no first contact have been waiting, latest month."""
+    df = load_fact_table()
+    rows = []
+    for code, band in NO_CONTACT_BAND_MAP.items():
+        s = _national_total(df, code)
+        rows.append({"band": band, "value": float(s.iloc[-1]), "date_start": s.index[-1]})
+    out = pd.DataFrame(rows)
+    out["share"] = out["value"] / out["value"].sum()
+    return out
+
+
+@st.cache_data(ttl=3600)
+def chart_data_revisions() -> pd.DataFrame:
+    """Every published value of the national open list, by month and release."""
+    df = load_fact_table()
+    sub = df[df["source"] == "mi_adhd_vintage"][["date_start", "value", "notes"]].copy()
+    sub["release"] = sub["notes"].str.replace("MI-ADHD ", "", regex=False).str.replace(" release", "", regex=False)
+    return sub.drop(columns="notes").sort_values(["release", "date_start"])
+
+
+@st.cache_data(ttl=3600)
+def chart_data_combined_estimate() -> pd.DataFrame:
+    df = load_fact_table()
+    sub = df[df["source"] == "mi_adhd_combined"]
+    out = sub.pivot_table(index="date_start", columns="measure_code", values="value").reset_index()
+    return out.rename(columns={
+        "combined_mental_health": "mental_health",
+        "combined_community_paediatrics": "community_paediatrics",
+        "combined_total": "total",
+    })
 
 
 @st.cache_data(ttl=3600)
 def chart_data_age_distribution() -> pd.DataFrame:
     df = load_fact_table()
-    mask = (
-        (df["source"] == "mi_adhd")
-        & (df["measure_code"] == "ADHD003")
-        & (df["age_band_raw"].notna())
-    )
+    mask = _mi_national(df) & (df["measure_code"] == "ADHD003")
     latest = df.loc[mask, "date_start"].max()
     sub = df.loc[
         mask & (df["date_start"] == latest),
@@ -328,13 +411,14 @@ def chart_data_ethnicity_distribution() -> pd.DataFrame:
     df = load_fact_table()
     mask = (
         (df["source"] == "mi_adhd")
+        & (df["geo_level"] == "national")
         & (df["measure_code"] == "ADHD003")
         & (df["ethnicity_raw"].notna())
     )
     latest = df.loc[mask, "date_start"].max()
-    # MI-ADHD publishes two separate "UNKNOWN" rows (different source codes),
-    # so rows are summed by label; otherwise the chart draws two overlapping
-    # bars for one category.
+    # MI-ADHD publishes two separate "UNKNOWN" rows (source codes "UNKNOWN" and
+    # "Not Known"), so rows are summed by label; otherwise the chart draws two
+    # overlapping bars for one category.
     sub = (
         df.loc[mask & (df["date_start"] == latest), ["ethnicity_raw", "value", "date_start"]]
         .groupby(["ethnicity_raw", "date_start"], as_index=False)["value"].sum()
@@ -346,11 +430,88 @@ def chart_data_ethnicity_distribution() -> pd.DataFrame:
 
 
 @st.cache_data(ttl=3600)
+def chart_data_gender_distribution() -> pd.DataFrame:
+    df = load_fact_table()
+    mask = (
+        (df["source"] == "mi_adhd")
+        & (df["geo_level"] == "national")
+        & (df["measure_code"] == "ADHD003")
+        & (df["sex"].notna())
+    )
+    latest = df.loc[mask, "date_start"].max()
+    sub = (
+        df.loc[mask & (df["date_start"] == latest)]
+        .groupby("sex", as_index=False)["value"].sum()
+    )
+    sub["label"] = sub["sex"].str.replace("unknown", "Not known", regex=False).str.capitalize()
+    sub["date_start"] = latest
+    total = sub["value"].sum()
+    sub["share"] = sub["value"] / total if total > 0 else 0
+    return sub.sort_values("value", ascending=False)
+
+
+# --- Chart data: regions and ICBs ---
+
+@st.cache_data(ttl=3600)
+def geo_equity_table(level: str = "icb") -> pd.DataFrame:
+    """Per region or ICB, latest month: open referrals per 1,000 registered patients
+    (all ages, children 0-17, adults 18+), share open 104+ weeks, share with no first
+    contact, and closures per 100 new referrals over the last 12 months."""
+    df = load_fact_table()
+    mi = df[(df["source"] == "mi_adhd") & (df["geo_level"] == level) & (df["geo_code"] != "UNKNOWN")]
+    latest = mi["date_start"].max()
+    cur = mi[mi["date_start"] == latest]
+
+    def by_code(code, bands=None):
+        x = cur[cur["measure_code"] == code]
+        if bands is not None:
+            x = x[x["age_band_raw"].isin(bands)]
+        return x.groupby("geo_code")["value"].sum()
+
+    window = mi[(mi["date_start"] > latest - pd.DateOffset(years=1))
+                & (mi["measure_code"].isin(["ADHD006", "ADHD007"]))]
+    flows = window.groupby(["geo_code", "measure_code"])["value"].sum().unstack()
+
+    pop = df[(df["source"] == "gp_registrations") & (df["geo_level"] == level)]
+    pop = pop.pivot_table(index="geo_code", columns="age_band_raw", values="value")
+    names = cur.drop_duplicates("geo_code").set_index("geo_code")["jurisdiction"]
+
+    t = pd.DataFrame({
+        "name": names,
+        "open_referrals": by_code("ADHD003"),
+        "open_children": by_code("ADHD003", CHILD_BANDS),
+        "open_adults": by_code("ADHD003", ADULT_BANDS),
+        "open_104_plus": by_code("ADHD003d"),
+        "no_first_contact": by_code("ADHD004"),
+        "new_12m": flows.get("ADHD007"),
+        "closed_12m": flows.get("ADHD006"),
+    }).join(pop)
+    t["per_1000"] = t["open_referrals"] / t["all_ages"] * 1000
+    t["children_per_1000"] = t["open_children"] / t["children_0_17"] * 1000
+    t["adults_per_1000"] = t["open_adults"] / t["adults_18_plus"] * 1000
+    t["share_104_plus"] = t["open_104_plus"] / t["open_referrals"]
+    t["share_no_first_contact"] = t["no_first_contact"] / t["open_referrals"]
+    t["closed_per_100_new"] = t["closed_12m"] / t["new_12m"] * 100
+    t["date_start"] = latest
+    return t.reset_index(names="geo_code").sort_values("per_1000", ascending=False).reset_index(drop=True)
+
+
+@st.cache_data(ttl=3600)
+def geo_unassigned() -> dict:
+    """Open referrals NHS England could not assign to an ICB, latest month."""
+    df = load_fact_table()
+    mi = df[(df["source"] == "mi_adhd") & (df["geo_level"] == "icb") & (df["measure_code"] == "ADHD003")]
+    latest = mi["date_start"].max()
+    unknown = mi[(mi["date_start"] == latest) & (mi["geo_code"] == "UNKNOWN")]["value"].sum()
+    return {"value": float(unknown), "date": latest}
+
+
+@st.cache_data(ttl=3600)
 def chart_data_ethnicity_disparity() -> pd.DataFrame:
     df = load_fact_table()
     cco = df.loc[
         (df["source"] == "cco")
-        & (df["measure_code"] == "ADHD_referral_share_by_ethnicity")
+        & (df["measure_code"] == "ADHD_diagnosis_share_by_ethnicity")
     ].copy()
 
     rows = []
