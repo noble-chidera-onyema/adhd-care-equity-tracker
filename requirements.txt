@@ -1,4 +1,5 @@
 # Pinned package versions. Streamlit Community Cloud installs these on each deploy.
+# Notebooks 02b and 03 also install kaleido 0.2.1 themselves to export chart PNGs.
 # --- Core data ---
 pandas==2.2.3
 numpy==1.26.4
