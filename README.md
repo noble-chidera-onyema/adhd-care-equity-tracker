@@ -1,5 +1,7 @@
 # ADHD Care Equity Tracker UK
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25306748.svg)](https://doi.org/10.5281/zenodo.25306748)
+
 > Educational research artefact, not a clinical tool. Findings are aggregate and must not be used in individual clinical decisions.
 
 A consolidation of publicly available ADHD waiting-time data for England, with documented data quality limitations.
@@ -178,7 +180,9 @@ adhd-care-equity-tracker/
 
 GitHub shows a "Cite this repository" button, built from [CITATION.cff](CITATION.cff). In text:
 
-Onyema, N. C. (2026). *ADHD Care Equity Tracker UK* [Software and dashboard]. https://github.com/noble-chidera-onyema/adhd-care-equity-tracker
+Onyema, N. C. (2026). *ADHD Care Equity Tracker UK* (Version 1.0.0) [Software and dashboard]. Zenodo. https://doi.org/10.5281/zenodo.25306748
+
+This DOI always points to the latest version. Each release also has its own DOI, listed on Zenodo.
 
 ## Licence
 

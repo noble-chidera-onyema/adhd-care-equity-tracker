@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "ADHD Care Equity Tracker UK"
 type: software
+doi: 10.5281/zenodo.25306748
 authors:
   - family-names: Onyema
     given-names: Noble Chidera
