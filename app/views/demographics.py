@@ -4,7 +4,7 @@ app/views/demographics.py: Demographics view.
 Four sections: age, gender and ethnicity of the open list, and the
 disparity chart (CCO ADHD diagnosis shares vs Census 2021 child population shares).
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 import plotly.express as px

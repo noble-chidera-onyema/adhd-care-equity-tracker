@@ -1,43 +1,27 @@
-# Notice
+# Licence notice
 
-This repository contains the proprietary work of **Noble Chidera Onyema** and is
-distributed under an **All Rights Reserved** licence. See [`LICENSE`](LICENSE) for
-the full terms.
+This project uses two licences.
 
-## In plain English
+**Code.** Everything in `app/`, `notebooks/`, `src/` and `tests/` is under the MIT licence. The full text is in [`LICENSE`](LICENSE).
 
-You **may NOT**, without prior written permission:
+**Text and charts.** The written findings in this repository and on the dashboard, the README, and the images in `docs/` are under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 
-- Copy, mirror, or republish any code or content from this repository.
-- Fork this repository for use in your own projects.
-- Reuse the analytical methodology, code structure, or workflow in derivative
-  work that you publish, distribute, or sell.
-- Reproduce the findings, visualisations, dashboards, or written outputs.
-- Use any part of this work as training, fine-tuning, evaluation, or retrieval
-  data for any artificial intelligence or machine learning system.
-- Use this work commercially in any form.
-- Submit this work, or work substantially derived from it, in any academic
-  course, assessment, portfolio review, hiring process, or competition.
+Under both licences you can use, adapt and share the work, including commercially, as long as you credit the author and link back to this repository. [`CITATION.cff`](CITATION.cff) gives the preferred citation.
 
-## You may
+## Third-party data
 
-- Read the code and outputs for personal, non-commercial educational purposes.
-- Cite this work in academic writing, journalism, or critical review, **with
-  full attribution and a direct link to this repository**.
+The source data was published by other organisations and keeps its own licence:
 
-## Enforcement
+- NHS England publications (MHSDS, MI-ADHD, Patients Registered at a GP Practice) and the OpenSAFELY ADHD analysis: Open Government Licence v3.0.
+- House of Commons Library briefing CBP-10551: Open Parliament Licence v3.0.
+- Children's Commissioner for England, waiting times report (October 2024): Crown Copyright, figures quoted for research.
 
-Unauthorised reproduction of this work will be reported under the relevant
-hosting platform's copyright complaints process (e.g. GitHub DMCA, YouTube
-Copyright Strikes), and may be referred to legal counsel.
+The processed fact table, `data/processed/adhd_atlas_fact.parquet`, holds figures from these sources. The way they are cleaned, joined and structured is covered by CC BY 4.0. The figures themselves stay under the licences above, so if you reuse the table, credit the original publishers as well as this project.
 
-## Permission requests
+## Not clinical advice
 
-For any use beyond what is expressly permitted above, contact:
-
-    Noble Chidera Onyema
-    onyemanoble1628@gmail.com
+This is an educational research artefact built from aggregate public data. It is not a clinical tool and must not be used for decisions about individual patients.
 
 ---
 
-© 2026 Noble Chidera Onyema. All Rights Reserved.
+© 2026 Noble Chidera Onyema · onyemanoble1628@gmail.com

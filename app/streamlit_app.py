@@ -4,8 +4,7 @@ ADHD Care Equity Tracker UK: Streamlit app entry.
 Overview shows the header, data freshness banner and KPI strip. The other pages
 open with their own heading and a loading skeleton, scrolled to the top.
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
-See LICENSE and NOTICE.md in the project root.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE and NOTICE.md.
 """
 
 import time
@@ -139,7 +138,7 @@ with st.sidebar:
                     border-top: 1px solid #E5E5E0;
                     font-size: 0.75rem; color: #555555; line-height: 1.6;">
             Noble Chidera Onyema<br>
-            MSc Applied AI portfolio<br>
+            MSc Applied AI and User Experience<br>
             <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker"
                style="color: #1F4E79; text-decoration: none;">Source on GitHub</a>
         </div>
@@ -334,9 +333,9 @@ st.markdown(
     """
     <div class="ace-footer">
         ADHD Care Equity Tracker UK · Educational research artefact, not a clinical tool ·
-        © 2026 Noble Chidera Onyema. All Rights Reserved.
+        © 2026 Noble Chidera Onyema.
         Data: NHS England, Children's Commissioner for England, OpenSAFELY, House of Commons Library.
-        Source code under All Rights Reserved licence;
+        Code under the MIT licence, text and charts under CC BY 4.0;
         <a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker">repository</a>.
     </div>
     """,

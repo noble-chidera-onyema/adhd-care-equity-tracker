@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "ADHD Care Equity Tracker UK"
+type: software
+authors:
+  - family-names: Onyema
+    given-names: Noble Chidera
+    email: onyemanoble1628@gmail.com
+abstract: >-
+  A consolidation of public ADHD waiting-time data for England from NHS England
+  (MI-ADHD, MHSDS and GP registrations), OpenSAFELY, the Children's Commissioner
+  for England and the House of Commons Library, harmonised into one fact table
+  and published as a dashboard. Each headline figure is checked against its
+  source publication, and the data quality limitations are documented.
+repository-code: "https://github.com/noble-chidera-onyema/adhd-care-equity-tracker"
+url: "https://adhd-care-equity-tracker-uk-noble-chidera-onyema.streamlit.app"
+keywords:
+  - ADHD
+  - waiting times
+  - NHS England
+  - health equity
+  - public health data
+  - data harmonisation
+license:
+  - MIT
+  - CC-BY-4.0

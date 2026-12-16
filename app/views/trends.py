@@ -6,7 +6,7 @@ Three sections from the OpenSAFELY 9-year analysis:
 2. 6-month medication prevalence among diagnosed
 3. Time from diagnosis to first prescription, by age band
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 import plotly.express as px

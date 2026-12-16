@@ -4,7 +4,7 @@ app/views/waiting_times.py: Waiting Times view.
 Five sections: composition of the queue, first contact, inflow vs outflow,
 the stock-vs-flow reconciliation, and the combined estimate with revisions.
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 import plotly.express as px

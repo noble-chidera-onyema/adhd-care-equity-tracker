@@ -5,7 +5,7 @@ Compares the seven NHS regions and the 36 integrated care boards (ICBs) on
 open referrals per 1,000 registered patients, the share waiting 104 weeks or
 more, the share with no first contact, and closures per 100 new referrals.
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 import pandas as pd

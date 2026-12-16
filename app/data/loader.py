@@ -2,7 +2,7 @@
 app/data/loader.py: reads the harmonised fact table and exposes
 helper functions for the dashboard.
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 from pathlib import Path

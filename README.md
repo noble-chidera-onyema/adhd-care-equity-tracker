@@ -5,7 +5,7 @@
 A consolidation of publicly available ADHD waiting-time data for England, with documented data quality limitations.
 
 **Author:** Noble Chidera Onyema
-**MSc Applied AI, Abertay University**
+**MSc Applied Artificial Intelligence and User Experience, Abertay University (2026)**
 **Live dashboard:** [adhd-care-equity-tracker-uk-noble-chidera-onyema.streamlit.app](https://adhd-care-equity-tracker-uk-noble-chidera-onyema.streamlit.app)
 **Contact:** onyemanoble1628@gmail.com
 
@@ -98,7 +98,7 @@ OpenSAFELY's ADHD analysis uses GP practices running TPP software, which NHS Eng
 
 The Children's Commissioner ethnicity shares are for children diagnosed in community health services, are not population-weighted, and come from data whose coverage is patchy across England. The report draws on data through 2023/24.
 
-This is an educational research artefact built as part of an MSc Applied AI portfolio. It is not a clinical tool, not a peer-reviewed analysis, and not a substitute for official NHS statistics.
+This is an independent educational research artefact. It is not a clinical tool, not a peer-reviewed analysis, and not a substitute for official NHS statistics.
 
 ## Corrections
 
@@ -137,6 +137,14 @@ jupyter lab
 
 Run the notebooks in this order: 01, 02, 02b, 03, 04, 05, 06. Each downloads its source data from NHS England and other publishers on first run. Notebook 06 reads the processed outputs of 02b, 04 and 05.
 
+To check that the data still reproduces the published figures, run the tests from the repository root:
+
+```bash
+pytest
+```
+
+They repeat the five validation checks from the dashboard's Methodology page, plus one for the male prevalence growth quoted above.
+
 To run the dashboard locally:
 
 ```bash
@@ -158,15 +166,25 @@ adhd-care-equity-tracker/
 │   ├── data/           parquet loader, KPI computations, chart data
 │   └── assets/         favicon
 ├── docs/               chart PNGs and portfolio screenshots
-├── LICENSE             All Rights Reserved
-├── NOTICE.md           plain-English IP notice
+├── tests/              pytest checks against the published figures
+├── CITATION.cff        how to cite this project
+├── LICENSE             MIT licence (code)
+├── NOTICE.md           licence summary and third-party data
 ├── README.md
 └── requirements.txt
 ```
 
+## How to cite
+
+GitHub shows a "Cite this repository" button, built from [CITATION.cff](CITATION.cff). In text:
+
+Onyema, N. C. (2026). *ADHD Care Equity Tracker UK* [Software and dashboard]. https://github.com/noble-chidera-onyema/adhd-care-equity-tracker
+
 ## Licence
 
-**All Rights Reserved.** See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). No commercial use, derivative works, redistribution, or use as machine learning training data is permitted without written permission.
+The code is under the [MIT licence](LICENSE). The text, findings and charts are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You can reuse and adapt both, including commercially, as long as you credit the author. The source data keeps its publishers' licences, listed in [NOTICE.md](NOTICE.md).
+
+Comments, corrections and reuse are welcome: open an issue or email onyemanoble1628@gmail.com.
 
 ---
 

@@ -1,7 +1,7 @@
 """
 Visual identity for ADHD Care Equity Tracker UK (ACE).
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 from pathlib import Path

@@ -4,7 +4,7 @@ app/views/methodology.py: Methodology view.
 Seven sections: about, sources, live validation queries (five), definitions,
 limitations, scope decisions, reproducibility.
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 import pandas as pd
@@ -56,8 +56,7 @@ def _render_about():
             "OpenSAFELY, and the House of Commons Library. Each MI-ADHD release is checked against the "
             "headline figures printed on its publication page before it is used.",
 
-            "<strong>This is an educational research artefact built as part of an MSc Applied AI "
-            "portfolio.</strong> It is not a clinical tool, not a peer-reviewed analysis, and not "
+            "<strong>This is an independent educational research artefact.</strong> It is not a clinical tool, not a peer-reviewed analysis, and not "
             "a substitute for official NHS statistics.",
         ),
         unsafe_allow_html=True,
@@ -387,7 +386,7 @@ def _render_reproducibility():
             'Source code and notebooks are public at '
             '<a href="https://github.com/noble-chidera-onyema/adhd-care-equity-tracker" '
             'style="color: #1F4E79;">github.com/noble-chidera-onyema/adhd-care-equity-tracker</a>. '
-            'Licence: All Rights Reserved.',
+            'Licence: MIT for the code; CC BY 4.0 for the text and charts. Source data keep their own licences.',
 
             'To reproduce locally:',
         ),

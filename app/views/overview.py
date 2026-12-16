@@ -1,7 +1,7 @@
 """
 app/views/overview.py: Overview view.
 
-Copyright (c) 2026 Noble Chidera Onyema. All Rights Reserved.
+Copyright (c) 2026 Noble Chidera Onyema. MIT licence, see LICENSE.
 """
 
 import plotly.express as px
